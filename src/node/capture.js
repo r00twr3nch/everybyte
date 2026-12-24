@@ -1,5 +1,5 @@
 import net from 'node:net';
-import { concat } from '../core/bytes.js';
+import { concat, text } from '../core/bytes.js';
 import { TlsError, connect } from '../core/client.js';
 import { buildRequest, parseHead, readBody } from '../core/http.js';
 import { dissect } from '../core/url.js';
@@ -95,6 +95,7 @@ export async function capture(input, { insecure = false, maxBody = 65536, timeou
       let part;
       try { part = await read(); } catch (e) { if (head && !e.alert) part = null; else throw e; }
       if (part) { trace.marks.firstByte ||= now(); data = concat(data, part); }
+      if (data.length >= 5 && text(data.subarray(0, 5)) !== 'HTTP/') throw new Error('something answered on this port, but it does not speak HTTP');
       head ??= parseHead(data);
       if (!head) { if (!part) throw new Error('the server hung up before finishing its headers'); continue; }
       const body = readBody(head, data.subarray(head.size), !part);

@@ -20,6 +20,7 @@ export function recordStream(socket) {
     send: (/** @type {Uint8Array} */ bytes) => { if (!socket.destroyed) socket.write(bytes); },
     receive: async () => {
       for (;;) {
+        if (buffer.length && (buffer[0] < 20 || buffer[0] > 23)) throw new TlsError('something answered on this port, but it does not speak TLS');
         const size = recordSize(buffer);
         if (size && buffer.length >= size) {
           const out = buffer.slice(0, size);

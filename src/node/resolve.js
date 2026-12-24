@@ -25,17 +25,20 @@ function ask(server, query, timeout) {
  * @param {{ servers?: string[], timeout?: number }} [options]
  */
 export async function resolve(host, { servers = getServers(), timeout = 2500 } = {}) {
-  let last;
-  for (const server of servers.map(parseServer)) {
+  const list = servers.map(parseServer);
+  /** @type {Error | null} */
+  let silence = null;
+  for (const server of [...list, ...list]) { // UDP loses packets now and then, so everyone gets a second chance
     for (const type of ['A', 'AAAA']) {
       const query = buildQuery(host, { type });
       let answer;
-      try { answer = await ask(server, query, timeout); } catch (e) { last = e; break; }
+      try { answer = await ask(server, query, timeout); silence = null; } catch (e) { silence = e; break; }
       const message = parseMessage(answer);
       if (message.rcode) throw Object.assign(new Error(`${host}: ${RCODES[message.rcode] ?? `DNS error ${message.rcode}`}`), { layer: 'dns' });
       const found = addresses(message);
       if (found.length) return { server: server.address, port: server.port, query, answer, address: found[0] };
     }
+    if (!silence) break;
   }
-  throw Object.assign(new Error(last ? `DNS: ${last.message}` : `${host} has no address`), { layer: 'dns' });
+  throw Object.assign(new Error(silence ? `DNS: ${silence.message}` : `${host} has no address`), { layer: 'dns' });
 }

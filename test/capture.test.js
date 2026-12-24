@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import dgram from 'node:dgram';
 import http from 'node:http';
 import https from 'node:https';
+import net from 'node:net';
 import { gzipSync } from 'node:zlib';
 import { capture } from '../src/node/capture.js';
+import { resolve } from '../src/node/resolve.js';
 import { encode, decode, keylog } from '../src/core/trace.js';
 import { toPcapng } from '../src/core/pcapng.js';
 import { buildTcp, checksum, parsePacket, FLAGS } from '../src/core/ip.js';
@@ -120,6 +122,27 @@ test('captures plain http, with nothing to decrypt', async () => {
 test('names the layer that failed', async () => {
   const server = http.createServer(); const port = await listen(server); server.close();
   await assert.rejects(capture(`http://127.0.0.1:${port}/`), (/** @type {any} */ e) => e.layer === 'tcp' && /nothing on it is listening/.test(e.message));
+});
+
+test('says so when a port speaks some other language', async () => {
+  const server = net.createServer((s) => { s.on('error', () => {}); s.end('220 mail.test ready\r\n'); });
+  const port = await listen(server);
+  try {
+    await assert.rejects(capture(`https://127.0.0.1:${port}/`), (/** @type {any} */ e) => e.layer === 'tls' && /does not speak TLS/.test(e.message));
+    await assert.rejects(capture(`http://127.0.0.1:${port}/`), (/** @type {any} */ e) => e.layer === 'http' && /does not speak HTTP/.test(e.message));
+  } finally { server.close(); }
+});
+
+test('asks again when a question gets lost on the way', async () => {
+  let heard = 0;
+  const socket = dgram.createSocket('udp4');
+  socket.on('message', (q, from) => { if (heard++) socket.send(Buffer.concat([q.subarray(0, 2), Buffer.from([0x81, 0x80, 0, 1, 0, 1, 0, 0, 0, 0, 4, 112, 97, 103, 101, 4, 116, 101, 115, 116, 0, 0, 1, 0, 1, 0xc0, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 192, 0, 2, 7])]), from.port, from.address); });
+  await new Promise((r) => socket.bind(0, '127.0.0.1', () => r(null)));
+  try {
+    const found = await resolve('page.test', { servers: [`127.0.0.1:${socket.address().port}`], timeout: 60 });
+    assert.equal(found.address, '192.0.2.7');
+    assert.equal(heard, 2);
+  } finally { socket.close(); }
 });
 
 test('rebuilt TCP headers have checksums that add up', () => {
