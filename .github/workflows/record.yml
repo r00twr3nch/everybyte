@@ -1,0 +1,25 @@
+# Loads the sites on the front page from a GitHub runner and commits what it saw.
+name: record
+on:
+  workflow_dispatch:
+  schedule: [{ cron: "23 5 3 * *" }]
+permissions: { contents: write, actions: write }
+concurrency: { group: record }
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: node scripts/record.js
+      - run: npm test
+      - name: Commit the recordings
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git add traces
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "data: refresh the recordings"
+          git pull --rebase
+          git push
+          gh workflow run pages.yml

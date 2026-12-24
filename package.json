@@ -8,11 +8,12 @@
   "files": ["bin", "src", "traces", "index.html", "README.md", "LICENSE"],
   "scripts": {
     "start": "node bin/everybyte.js serve",
-    "test": "node --test \"test/*.test.js\"",
+    "record": "node scripts/record.js",
+    "test": "node --test test/*.test.js",
     "typecheck": "tsc -p jsconfig.json",
     "check": "npm run typecheck && npm test"
   },
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22" },
   "keywords": ["tls", "tls13", "dns", "http", "networking", "education", "visualization", "from-scratch", "wireshark", "pcapng", "interview", "zero-dependency"],
   "author": "r00twr3nch (https://github.com/r00twr3nch)",
   "license": "MIT",
