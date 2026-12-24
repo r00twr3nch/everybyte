@@ -1,1 +1,149 @@
-[]
+[
+  {
+    "id": "example.com",
+    "url": "https://example.com/",
+    "host": "example.com",
+    "total": 76.867,
+    "marks": {
+      "dns": [
+        0.113,
+        13.721
+      ],
+      "tcp": [
+        13.724,
+        23.972
+      ],
+      "tls": [
+        24.062,
+        51.483
+      ],
+      "http": [
+        60.544,
+        76.867
+      ],
+      "firstByte": 75.768
+    }
+  },
+  {
+    "id": "news.ycombinator.com",
+    "url": "https://news.ycombinator.com/",
+    "host": "news.ycombinator.com",
+    "total": 53.589,
+    "marks": {
+      "dns": [
+        0.031,
+        12.573
+      ],
+      "tcp": [
+        12.574,
+        23.017
+      ],
+      "tls": [
+        23.038,
+        38.459
+      ],
+      "http": [
+        41.989,
+        53.589
+      ],
+      "firstByte": 53.509
+    }
+  },
+  {
+    "id": "www.wikipedia.org",
+    "url": "https://www.wikipedia.org/",
+    "host": "www.wikipedia.org",
+    "total": 88.249,
+    "marks": {
+      "dns": [
+        0.031,
+        9.818
+      ],
+      "tcp": [
+        9.82,
+        27.374
+      ],
+      "tls": [
+        27.398,
+        48.415
+      ],
+      "http": [
+        51.505,
+        88.249
+      ],
+      "firstByte": 74.099
+    }
+  },
+  {
+    "id": "github.com",
+    "url": "https://github.com/",
+    "host": "github.com",
+    "total": 36.884,
+    "marks": {
+      "dns": [
+        0.034,
+        10.823
+      ],
+      "tcp": [
+        10.824,
+        12.684
+      ],
+      "tls": [
+        12.716,
+        20.438
+      ],
+      "http": [
+        22.735,
+        36.884
+      ],
+      "firstByte": 27.256
+    }
+  },
+  {
+    "id": "www.google.com",
+    "url": "https://www.google.com/",
+    "host": "www.google.com",
+    "total": 77.385,
+    "marks": {
+      "dns": [
+        0.091,
+        10.383
+      ],
+      "tcp": [
+        10.384,
+        13.764
+      ],
+      "tls": [
+        13.796,
+        22.161
+      ],
+      "http": [
+        22.785,
+        77.385
+      ],
+      "firstByte": 72.96
+    }
+  },
+  {
+    "id": "info.cern.ch",
+    "url": "http://info.cern.ch/",
+    "host": "info.cern.ch",
+    "total": 590.892,
+    "marks": {
+      "dns": [
+        0.022,
+        307.896
+      ],
+      "tcp": [
+        307.897,
+        448.581
+      ],
+      "tls": null,
+      "http": [
+        448.661,
+        590.892
+      ],
+      "firstByte": 590.831
+    }
+  }
+]
