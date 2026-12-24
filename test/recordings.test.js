@@ -5,7 +5,7 @@ import { decode } from '../src/core/trace.js';
 import { tell } from '../src/core/story.js';
 import en from '../src/web/content/en.js';
 import tr from '../src/web/content/tr.js';
-import { everyByte } from './helpers/covered.js';
+import { everyByte, everyNote } from './helpers/covered.js';
 
 const folder = new URL('../traces/', import.meta.url);
 let index = [];
@@ -19,6 +19,7 @@ for (const { id, url } of index) {
     assert.equal(story.steps.at(-1).id, 'pixels');
     assert.equal(story.steps.find((s) => s.id === 'response').data.status, 200);
     everyByte(story);
+    for (const words of [en, tr]) everyNote(story, words);
     for (const step of story.steps) {
       for (const words of [en, tr]) {
         const say = words.steps[step.id];

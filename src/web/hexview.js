@@ -1,6 +1,6 @@
 import { hex, leaves } from '../core/bytes.js';
 import { h } from './dom.js';
-import { called } from './content/format.js';
+import { called, explain } from './content/format.js';
 
 const PAGE = 256;
 const printable = (b) => (b > 32 && b < 127 ? String.fromCharCode(b) : b === 32 ? '\u00a0' : '·');
@@ -24,7 +24,7 @@ function trail(fields, i) {
  * @param {{ words: any, step: string, large?: boolean }} options
  */
 export function hexView(packet, { words, step, large = false }) {
-  const { ui, fields: notes } = words;
+  const { ui } = words;
   let view = { bytes: packet.bytes, fields: packet.fields };
   let limit = PAGE;
   let selected = -1;
@@ -77,12 +77,13 @@ export function hexView(packet, { words, step, large = false }) {
     if (scroll) cells[0]?.scrollIntoView({ block: 'nearest' });
     const path = trail(view.fields, f.start).slice(0, -1).map((p) => called(words, p.name));
     const size = f.end - f.start;
+    const note = explain(words, f.key);
     inspector.style.setProperty('--wire', `var(--c${selected % 8})`);
     inspector.replaceChildren(
       ...(path.length ? [h('p', { class: 'path' }, path.join(' › '))] : []),
       h('h3', {}, called(words, f.name)),
       ...(f.value ? [h('p', { class: 'value' }, f.value.length > 140 ? `${f.value.slice(0, 140)}…` : f.value)] : []),
-      ...(notes[f.key] ? [h('p', { class: 'note' }, notes[f.key])] : []),
+      ...(note ? [h('p', { class: 'note' }, note)] : []),
       h('p', { class: 'range' }, size === 1 ? `byte ${f.start}` : `byte ${f.start}–${f.end - 1}`),
     );
   }

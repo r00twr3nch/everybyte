@@ -14,3 +14,6 @@ export function called(words, name) {
   const [, kind, whose] = /^(Certificate for )(.+)$/.exec(name) ?? [];
   return words.names?.[name] ?? (kind && words.names?.[`${kind}*`]?.replace('*', whose)) ?? name;
 }
+
+/** What a field is for. Sites make up headers of their own, and those share one answer. */
+export const explain = (words, key) => words.fields[key] ?? (key.startsWith('http.header.') ? words.fields['http.header'] : undefined);
