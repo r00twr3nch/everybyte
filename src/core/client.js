@@ -133,10 +133,16 @@ const refused = (code) => new TlsError(
 const whole = (b) => { const n = b.length < 4 ? 0 : 4 + ((b[1] << 16) | (b[2] << 8) | b[3]); return n && b.length >= n ? n : 0; };
 
 /**
+ * A record, and what was inside it if it was encrypted.
+ * @typedef {{ dir: string, t: number, bytes: Uint8Array, index: number, encrypted: boolean, epoch?: string, sequence?: number, type?: number, content?: Uint8Array, messages?: any[] }} Played
+ */
+
+/**
  * Decrypt a recorded session from its raw records and its secrets. This is what
  * the web page runs: it is handed ciphertext and has to do the work itself.
  * @param {{ dir: string, t: number, bytes: Uint8Array }[]} records
  * @param {{ suite: number, secrets: Record<string, Uint8Array> }} session
+ * @returns {Promise<Played[]>}
  */
 export async function replay(records, { suite: id, secrets }) {
   const suite = SUITES[id];
@@ -145,7 +151,7 @@ export async function replay(records, { suite: id, secrets }) {
     out: { now: await cipher('clientHandshake'), next: await cipher('clientApplication'), buffer: new Uint8Array(0), epoch: 'handshake' },
     in: { now: await cipher('serverHandshake'), next: await cipher('serverApplication'), buffer: new Uint8Array(0), epoch: 'handshake' },
   };
-  const out = [];
+  /** @type {Played[]} */ const out = [];
   for (const [index, rec] of records.entries()) {
     const side = state[rec.dir];
     if (rec.bytes[0] !== 23) { out.push({ ...rec, index, encrypted: false }); continue; }

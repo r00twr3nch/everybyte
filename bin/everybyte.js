@@ -47,7 +47,8 @@ function openBrowser(url) {
 async function main() {
   let parsed;
   try { parsed = parseArgs({ allowPositionals: true, options }); } catch (e) { console.error(`\n  ${e.message}\n${HELP}`); return 2; }
-  const { values: flags, positionals: [first, second] } = parsed;
+  const [first, second] = parsed.positionals;
+  /** @type {Record<string, any>} */ const flags = parsed.values;
   if (flags.version) { console.log(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version); return 0; }
   if (flags.help || !first) { console.log(HELP); return first || flags.help ? 0 : 2; }
 
