@@ -42,23 +42,44 @@ const CHECKS = {
     if (!(await says())?.includes('Host: ')) return 'the request did not come back';
   },
   async pixels(page) {
-    const colors = await page.evaluate(() => { const c = /** @type {HTMLCanvasElement} */ (document.querySelector('.stage canvas')); const { data } = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')).getImageData(0, 0, c.width, c.height); return new Set(new Uint32Array(data.buffer)).size; });
-    if (colors < 3) return `the page was painted with ${colors} colors`;
+    const colors = await page.waitForFunction(() => { const c = /** @type {HTMLCanvasElement} */ (document.querySelector('.stage canvas')); const { data } = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')).getImageData(0, 0, c.width, c.height); return new Set(new Uint32Array(data.buffer)).size > 2; }).catch(() => null);
+    if (!colors) return 'nothing was painted';
   },
+};
+
+/** What a person would notice about the bytes at a glance. */
+const tangled = () => {
+  for (const hex of document.querySelectorAll('.hex')) {
+    const panel = hex.querySelector('.grid-wrap')?.getBoundingClientRect(), note = hex.querySelector('.inspector')?.getBoundingClientRect();
+    const line = [...hex.querySelector('.bytes')?.querySelectorAll('.b') ?? []].map((b) => b.getBoundingClientRect());
+    if (!panel || !note || !line.length) return 'a hex panel without bytes or without a note';
+    if (new Set(line.map((b) => Math.round(b.top))).size > 1) return 'a line of bytes broke in two';
+    if (Math.max(...line.map((b) => b.right)) > panel.right) return 'the bytes stick out of their panel';
+    if (note.left < panel.right - 1 && note.right > panel.left + 1 && note.top < panel.bottom - 1 && note.bottom > panel.top + 1) return 'the note covers the bytes';
+  }
 };
 
 async function walk(name, browser, screen) {
   const context = await browser.newContext({ ...screens[screen], reducedMotion: 'reduce' });
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
-  let where = 'home', steps = 0;
+  let where = 'home', steps = 0, posing = false;
   const complain = (what) => problems.push(`${name}, ${screen}, ${where}: ${what}`);
   page.on('pageerror', (e) => complain(e.message));
-  page.on('console', (m) => { if (m.type() === 'error') complain(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !posing) complain(m.text()); });
+  /** Playwright adds a style of its own to take a picture. The page's security policy refuses it, and WebKit says so. */
+  const picture = async (of) => {
+    if (!shots) return;
+    posing = true;
+    await page.screenshot({ path: `${shots}/${name}-${screen}-${of}.png` });
+    posing = false;
+  };
   const look = async () => {
     await page.evaluate(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (wide > 0) complain(`${wide} pixels too wide`);
+    const mess = await page.evaluate(tangled);
+    if (mess) complain(mess);
   };
 
   /** @param {() => Promise<void>} part One problem must not hide the ones after it. */
@@ -70,7 +91,7 @@ async function walk(name, browser, screen) {
     await page.evaluate(() => document.fonts.ready);
     if (!await page.evaluate(() => [...document.fonts].some((f) => f.status === 'loaded'))) complain('the typeface did not load');
     await look();
-    if (shots) await page.screenshot({ path: `${shots}/${name}-${screen}-home.png` });
+    await picture('home');
     await page.fill('input[name=address]', sites[0].id);
     await page.keyboard.press('Enter');
     await page.waitForSelector('.stage h1');
@@ -84,7 +105,7 @@ async function walk(name, browser, screen) {
       await look();
       const complaint = await CHECKS[step]?.(page);
       if (complaint) complain(complaint);
-      if (shots && ['certificate', 'request', 'pixels'].includes(step)) await page.screenshot({ path: `${shots}/${name}-${screen}-${site.id}-${step}.png` });
+      if (['certificate', 'request', 'pixels'].includes(step)) await picture(`${site.id}-${step}`);
     });
     steps++;
   }
