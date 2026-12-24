@@ -6,7 +6,7 @@ import { layout } from '../src/core/layout.js';
 import { tell } from '../src/core/story.js';
 import { CaptureError, capture } from '../src/node/capture.js';
 import { render } from '../src/node/terminal.js';
-import { everyByte } from '../test/helpers/covered.js';
+import { everyByte, everyNote } from '../test/helpers/covered.js';
 import en from '../src/web/content/en.js';
 import tr from '../src/web/content/tr.js';
 
@@ -20,7 +20,6 @@ const SITES = `
 `.trim().split(/\s+/);
 
 const measure = (text, font) => text.length * parseFloat(/([\d.]+)px/.exec(font)?.[1] ?? '16') / 2;
-const walk = (fields) => fields.flatMap((f) => [f, ...walk(f.children ?? [])]);
 
 async function visit(site) {
   let trace;
@@ -33,11 +32,12 @@ async function visit(site) {
   try {
     const story = await tell(trace);
     everyByte(story);
-    layout(/** @type {any} */ (story).root, { width: 900, height: 600, measure });
+    const { root } = /** @type {any} */ (story);
+    if (root) layout(root, { width: 900, height: 600, measure }); // a redirect often has no page
     const wrong = new Set();
     for (const words of [en, tr]) {
       for (const line of render(story, words, { color: false, showBytes: true }).split('\n')) if (/undefined|NaN|\[object/.test(line)) wrong.add(line.trim());
-      for (const step of story.steps) for (const p of step.packets) for (const f of walk(p.fields)) if (!words.fields[f.key]) wrong.add(`${words.code} has no words for ${f.key}`);
+      everyNote(story, words);
     }
     const of = (id) => story.steps.find((s) => s.id === id)?.data;
     const { status, location, server } = of('response') ?? {}, { group, suite } = of('agree') ?? {}, cert = of('certificate');
