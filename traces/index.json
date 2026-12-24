@@ -3,147 +3,147 @@
     "id": "example.com",
     "url": "https://example.com/",
     "host": "example.com",
-    "total": 76.867,
+    "total": 57.57,
     "marks": {
       "dns": [
-        0.113,
-        13.721
+        0.141,
+        9.982
       ],
       "tcp": [
-        13.724,
-        23.972
+        9.985,
+        16.484
       ],
       "tls": [
-        24.062,
-        51.483
+        16.556,
+        37.907
       ],
       "http": [
-        60.544,
-        76.867
+        45.025,
+        57.57
       ],
-      "firstByte": 75.768
+      "firstByte": 57.01
     }
   },
   {
     "id": "news.ycombinator.com",
     "url": "https://news.ycombinator.com/",
     "host": "news.ycombinator.com",
-    "total": 53.589,
+    "total": 202.017,
     "marks": {
       "dns": [
-        0.031,
-        12.573
+        0.028,
+        12.019
       ],
       "tcp": [
-        12.574,
-        23.017
+        12.021,
+        72.516
       ],
       "tls": [
-        23.038,
-        38.459
+        72.554,
+        137.945
       ],
       "http": [
-        41.989,
-        53.589
+        140.769,
+        202.017
       ],
-      "firstByte": 53.509
+      "firstByte": 201.911
     }
   },
   {
     "id": "www.wikipedia.org",
     "url": "https://www.wikipedia.org/",
     "host": "www.wikipedia.org",
-    "total": 88.249,
+    "total": 37.306,
     "marks": {
       "dns": [
-        0.031,
-        9.818
+        0.035,
+        7.332
       ],
       "tcp": [
-        9.82,
-        27.374
+        7.334,
+        13.26
       ],
       "tls": [
-        27.398,
-        48.415
+        13.288,
+        22.855
       ],
       "http": [
-        51.505,
-        88.249
+        25.459,
+        37.306
       ],
-      "firstByte": 74.099
+      "firstByte": 33.042
     }
   },
   {
     "id": "github.com",
     "url": "https://github.com/",
     "host": "github.com",
-    "total": 36.884,
+    "total": 55.364,
     "marks": {
       "dns": [
         0.034,
-        10.823
+        7.188
       ],
       "tcp": [
-        10.824,
-        12.684
+        7.189,
+        13.857
       ],
       "tls": [
-        12.716,
-        20.438
+        13.881,
+        24.197
       ],
       "http": [
-        22.735,
-        36.884
+        25.389,
+        55.364
       ],
-      "firstByte": 27.256
+      "firstByte": 33.536
     }
   },
   {
     "id": "www.google.com",
     "url": "https://www.google.com/",
     "host": "www.google.com",
-    "total": 77.385,
+    "total": 82.989,
     "marks": {
       "dns": [
-        0.091,
-        10.383
+        0.047,
+        12.091
       ],
       "tcp": [
-        10.384,
-        13.764
+        12.094,
+        19.911
       ],
       "tls": [
-        13.796,
-        22.161
+        19.949,
+        29.724
       ],
       "http": [
-        22.785,
-        77.385
+        30.329,
+        82.989
       ],
-      "firstByte": 72.96
+      "firstByte": 75.275
     }
   },
   {
     "id": "info.cern.ch",
     "url": "http://info.cern.ch/",
     "host": "info.cern.ch",
-    "total": 590.892,
+    "total": 411.846,
     "marks": {
       "dns": [
-        0.022,
-        307.896
+        0.042,
+        209.728
       ],
       "tcp": [
-        307.897,
-        448.581
+        209.73,
+        310.03
       ],
       "tls": null,
       "http": [
-        448.661,
-        590.892
+        310.13,
+        411.846
       ],
-      "firstByte": 590.831
+      "firstByte": 411.762
     }
   }
 ]
