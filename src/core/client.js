@@ -39,7 +39,7 @@ export async function connect({ host, send, receive, now = () => performance.now
   const read = async () => {
     const bytes = await receive();
     records.push({ dir: 'in', t: now(), bytes });
-    if (bytes[0] === 21) throw refused(bytes[6]);
+    if (bytes[0] === 21) throw refused(bytes[6], true);
     return bytes;
   };
 
@@ -128,8 +128,11 @@ export async function connect({ host, send, receive, now = () => performance.now
   };
 }
 
-const refused = (code) => new TlsError(
-  code === 70 ? 'the server refused TLS 1.3, it only speaks something older' : `the server hung up during the handshake: ${ALERTS[code] ?? `alert ${code}`}`, { alert: code });
+/** @param {number} code @param {boolean} [early] it came in the clear, so in answer to our very first message */
+const refused = (code, early) => new TlsError(
+  code === 70 ? 'the server refused TLS 1.3, it only speaks something older'
+    : early && code === 40 ? 'the server accepted nothing we offered, most likely because it stops at TLS 1.2'
+    : `the server hung up during the handshake: ${ALERTS[code] ?? `alert ${code}`}`, { alert: code });
 const whole = (b) => { const n = b.length < 4 ? 0 : 4 + ((b[1] << 16) | (b[2] << 8) | b[3]); return n && b.length >= n ? n : 0; };
 
 /**
