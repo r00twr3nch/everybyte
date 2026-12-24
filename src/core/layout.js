@@ -50,6 +50,8 @@ export function layout(root, { width, height, measure }) {
       const tw = measure(t, f);
       if (cx + gap + tw > w && line.length) flush();
       else cx += gap;
+      const before = line.at(-1);
+      if (gap && underline && before?.node === node) before.w += gap; // a link's underline runs on under the space
       line.push({ op: 'text', x: cx, w: tw, h, color: s.color, text: t, font: f, size, underline, alpha: a, node });
       cx += tw; space = false;
     };
