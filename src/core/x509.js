@@ -137,5 +137,5 @@ function sans(/** @type {Uint8Array} */ b) {
 /** Does this certificate cover `host`? Wildcards match exactly one label (RFC 6125). */
 export const covers = (/** @type {string[]} */ names, /** @type {string} */ host) => names.some((n) => {
   const [a, b] = [n.toLowerCase(), host.toLowerCase()];
-  return a === b || (a.startsWith('*.') && b.includes('.') && b.slice(b.indexOf('.')) === a.slice(1));
+  return a === b || (a.startsWith('*.') && b.indexOf('.') > 0 && b.slice(b.indexOf('.')) === a.slice(1));
 });
