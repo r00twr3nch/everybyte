@@ -2,19 +2,19 @@
 
 **Press Enter. See every byte that happens next.**
 
-[![ci](https://github.com/r00twr3nch/everybyte/actions/workflows/ci.yml/badge.svg)](https://github.com/r00twr3nch/everybyte/actions/workflows/ci.yml)
+[![ci](https://github.com/r00twr3nch/everbyte/actions/workflows/ci.yml/badge.svg)](https://github.com/r00twr3nch/everbyte/actions/workflows/ci.yml)
 
-[![The player: Enter is pressed, a ribbon cable lights up one layer at a time, and the recorded bytes of each step are explained](docs/images/everybyte.gif)](https://r00twr3nch.github.io/everybyte/)
+[![The player: Enter is pressed, a ribbon cable lights up one layer at a time, and the recorded bytes of each step are explained](docs/images/everybyte.gif)](https://r00twr3nch.github.io/everbyte/)
 
 *What happens after you type an address and press Enter?* It is the classic interview question, and the answer is usually a diagram. This one is a recording.
 
 everybyte loads a real page with a DNS, TLS 1.3 and HTTP client written from scratch, keeps every byte, and plays the trip back one step at a time: from the eight bytes a keyboard sends for Enter to a small browser engine painting the page. Point at any byte and it tells you what it is for.
 
-**[Open the player](https://r00twr3nch.github.io/everybyte/)**, or load any site you like from your own terminal. You need Node 22 or newer, and there is nothing else to install:
+**[Open the player](https://r00twr3nch.github.io/everbyte/)**, or load any site you like from your own terminal. You need Node 22 or newer, and there is nothing else to install:
 
 ```sh
-npx github:r00twr3nch/everybyte example.com          # the story, in your terminal
-npx github:r00twr3nch/everybyte example.com --open   # the same trip, in the player
+npx github:r00twr3nch/everbyte example.com          # the story, in your terminal
+npx github:r00twr3nch/everbyte example.com --open   # the same trip, in the player
 ```
 
 [Türkçesi burada](README.tr.md)
@@ -65,7 +65,7 @@ The recordings on the front page are made by [a GitHub Actions job](.github/work
 ## Use the parts
 
 ```sh
-npm install github:r00twr3nch/everybyte
+npm install github:r00twr3nch/everbyte
 ```
 
 ```js
@@ -95,7 +95,7 @@ writeFileSync('example.pcapng', toPcapng(trace));
 The most useful thing you can send is a better sentence. Every explanation lives in [`src/web/content`](src/web/content), and a new language is one file. [CONTRIBUTING.md](CONTRIBUTING.md) has the details.
 
 ```sh
-git clone https://github.com/r00twr3nch/everybyte && cd everybyte
+git clone https://github.com/r00twr3nch/everbyte && cd everbyte
 npm start      # the player, on your machine
 npm test       # no install needed
 ```

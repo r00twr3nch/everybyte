@@ -17,8 +17,8 @@
   "keywords": ["tls", "tls13", "dns", "http", "networking", "education", "visualization", "from-scratch", "wireshark", "pcapng", "interview", "zero-dependency"],
   "author": "r00twr3nch (https://github.com/r00twr3nch)",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/r00twr3nch/everybyte.git" },
-  "homepage": "https://r00twr3nch.github.io/everybyte/",
-  "bugs": "https://github.com/r00twr3nch/everybyte/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/r00twr3nch/everbyte.git" },
+  "homepage": "https://r00twr3nch.github.io/everbyte/",
+  "bugs": "https://github.com/r00twr3nch/everbyte/issues",
   "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.9.0" }
 }
