@@ -12,7 +12,9 @@ import { replay } from '../src/core/client.js';
 import { parseHead, readBody, inflate } from '../src/core/http.js';
 import { concat, leaves, text, u16, utf8 } from '../src/core/bytes.js';
 import { parseMessage, encodeName } from '../src/core/dns.js';
+import { tell } from '../src/core/story.js';
 import { chain } from './helpers/ca.js';
+import { everyByte } from './helpers/covered.js';
 
 const PAGE = '<!doctype html><title>hi</title><h1>Hello</h1>';
 const listen = (server) => new Promise((r) => server.listen(0, '127.0.0.1', () => r(/** @type {any} */ (server.address()).port)));
@@ -53,6 +55,7 @@ for (const chunked of [false, true]) test(`captures a whole https page load (${c
     assert.equal(trace.tls.trust.ok, true);
     const again = decode(JSON.parse(JSON.stringify(encode(trace))));
     assert.deepEqual(again, trace);
+    everyByte(await tell(again));
     const answer = await readAnswer(again);
     assert.equal(answer.html, PAGE);
     assert.equal(answer.framing, chunked ? 'chunked' : 'length');

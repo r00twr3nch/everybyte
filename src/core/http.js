@@ -26,17 +26,18 @@ export function parseHead(bytes) {
   const first = text(bytes.subarray(0, lineEnd));
   const response = first.startsWith('HTTP/');
   const [a, b] = first.split(' ');
-  const word = (n, key, name) => { const v = text(r.take(n, key, name, text)); return v; };
+  const word = (n, key, name) => { if (n > 0) r.take(n, key, name, text); };
+  const space = () => { if (r.at < lineEnd) r.take(1, 'http.space', 'Space', 'separator'); };
   if (response) {
-    word(a.length, 'http.version', 'Version'); r.at++;
-    word(b.length, 'http.status', 'Status');
-    if (r.at < lineEnd) { r.at++; word(lineEnd - r.at, 'http.reason', 'Reason'); }
+    word(a.length, 'http.version', 'Version'); space();
+    word(b.length, 'http.status', 'Status'); space();
+    word(lineEnd - r.at, 'http.reason', 'Reason');
   } else {
-    word(a.length, 'http.method', 'Method'); r.at++;
-    word(b.length, 'http.path', 'Path'); r.at++;
+    word(a.length, 'http.method', 'Method'); space();
+    word(b.length, 'http.path', 'Path'); space();
     word(lineEnd - r.at, 'http.version', 'Version');
   }
-  r.at = lineEnd + 2;
+  r.take(2, 'http.crlf', 'End of line', 'CR LF');
   /** @type {[string, string][]} */
   const headers = [];
   for (;;) {
