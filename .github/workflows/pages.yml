@@ -5,7 +5,25 @@ on:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: false }
 jobs:
+  # A fork, or a new repository, has Pages switched off. That is a choice and not a failure.
+  look:
+    runs-on: ubuntu-latest
+    outputs: { on: "${{ steps.pages.outputs.on }}" }
+    steps:
+      - id: pages
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if answer=$(gh api "repos/$GITHUB_REPOSITORY/pages" 2>&1); then
+            echo "on=yes" >> "$GITHUB_OUTPUT"
+          elif grep -q "HTTP 404" <<< "$answer"; then
+            echo "::notice title=The player is not online::GitHub Pages is off. Choose Settings, Pages, Source: GitHub Actions, and run this workflow again."
+          else
+            echo "$answer"
+            exit 1
+          fi
   deploy:
+    needs: look
+    if: needs.look.outputs.on == 'yes'
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
     steps:
