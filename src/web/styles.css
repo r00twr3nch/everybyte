@@ -108,8 +108,8 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; strok
 .hex.large .grid { font-size: min(42px, calc((100cqi - 334px) / 15.4)); } .hex.large .off, .hex.large .chars { display: none; } .hex.large .b::after { height: 6px; }
 .sealed .b { color: var(--soft); }
 /* What fits depends on the panel, not on the window. */
-@container hex (max-width: 960px) { .chars { display: none; } }
-@container hex (max-width: 800px) {
+@container hex (max-width: 960px) { .chars { display: none; } .hex-body { grid-template-columns: minmax(0, 1fr) 250px; } .hex.large .grid { font-size: min(42px, calc((100cqi - 284px) / 15.4)); } }
+@container hex (max-width: 780px) {
   .hex-body { grid-template-columns: minmax(0, 1fr); } .grid-wrap { border-right: 0; } .chars { display: flex; }
   .inspector { order: -1; border-bottom: 1.5px solid var(--line); background: var(--panel); min-height: 156px; z-index: 1; border-radius: 0; }
   .hex.large .grid { font-size: min(42px, calc((100cqi - 36px) / 15.4)); }
