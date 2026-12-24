@@ -8,7 +8,7 @@ import { SUITES, schedule } from './keys.js';
 import { replay } from './client.js';
 import { SIGNATURES, parseMessages, parseRecord } from './tls.js';
 import { dissect } from './url.js';
-import { nameText } from './x509.js';
+import { climb, nameText, parseCertificate } from './x509.js';
 
 /** From top to bottom, the layers a page load passes through. */
 export const LAYERS = /** @type {const} */ (['keyboard', 'address', 'dns', 'tcp', 'tls', 'http', 'page']);
@@ -113,7 +113,7 @@ export async function tell(trace) {
     if (!cert || !proof) return finish();
     const chain = cert.message.certificates;
     const leaf = chain[0];
-    add('certificate', 'tls', reply.t, cert.at, { size: cert.message.bytes.length, subject: nameText(leaf.subject), issuer: nameText(leaf.issuer), names: leaf.names, from: leaf.validity.from, to: leaf.validity.to, chain, trust }, [cert.packet]);
+    add('certificate', 'tls', reply.t, cert.at, { size: cert.message.bytes.length, subject: nameText(leaf.subject), issuer: nameText(leaf.issuer), names: leaf.names, from: leaf.validity.from, to: leaf.validity.to, path: climb(chain, trust.root && parseCertificate(trust.root.der)), trust }, [cert.packet]);
     add('proof', 'tls', cert.at, marks.tls?.[1] ?? theirs.at, { algorithm: SIGNATURES[proof.message.scheme], ms: marks.tls ? marks.tls[1] - marks.tls[0] : 0 }, [proof.packet, theirs?.packet, ours?.packet].filter(Boolean));
     app = played.filter((r) => r.type === 23).map((r) => ({ dir: r.dir, t: r.t, bytes: r.content, wire: raw(r), record: r.index }));
   } else {

@@ -139,3 +139,22 @@ export const covers = (/** @type {string[]} */ names, /** @type {string} */ host
   const [a, b] = [n.toLowerCase(), host.toLowerCase()];
   return a === b || (a.startsWith('*.') && b.indexOf('.') > 0 && b.slice(b.indexOf('.')) === a.slice(1));
 });
+
+/**
+ * The certificates that lead from the site up to the root, each signed by the
+ * next. Servers often send one more, signed by an older root for the sake of
+ * older machines, and it has no part in this.
+ * @template {{ subject: Record<string, string>, issuer: Record<string, string> }} C
+ * @param {C[]} sent  @param {C | null} root
+ */
+export function climb(sent, root) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const path = [sent[0]];
+  for (;;) {
+    const { subject, issuer } = /** @type {C} */ (path.at(-1));
+    if (root && same(issuer, root.subject)) return same(subject, root.subject) ? path : [...path, root];
+    const next = sent.find((c) => !path.includes(c) && same(c.subject, issuer));
+    if (!next) return path;
+    path.push(next);
+  }
+}

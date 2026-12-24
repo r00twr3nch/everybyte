@@ -1,7 +1,7 @@
 import { LAYERS } from '../core/story.js';
 import { hex, text } from '../core/bytes.js';
 import { RecordCipher, SUITES, verifySignature } from '../core/keys.js';
-import { nameText, parseCertificate } from '../core/x509.js';
+import { nameText } from '../core/x509.js';
 import { layout } from '../core/layout.js';
 import { calm, h } from './dom.js';
 import { hexView } from './hexview.js';
@@ -50,15 +50,12 @@ function secrets(/** @type {Scene} */ scene) {
 function chain(/** @type {Scene} */ scene) {
   const { step: { data }, words } = scene;
   const { ui } = words;
-  const root = data.trust.root && parseCertificate(data.trust.root.der);
-  const list = [...data.chain];
-  if (root && !list.some((c) => hex(c.der) === hex(root.der))) list.push(root);
   const day = (d) => d.toLocaleDateString(words.code, { year: 'numeric', month: 'short', day: 'numeric' });
-  const cards = list.map((c, i) => {
-    const parent = list[i + 1];
-    const state = h('p', { class: 'check' }, parent ? ui.checking : c === root || (root && i === list.length - 1) ? ui.trusted : '');
+  const cards = data.path.map((c, i) => {
+    const parent = data.path[i + 1];
+    const state = h('p', { class: 'check' }, parent ? ui.checking : data.trust.root ? ui.trusted : '');
     if (parent) verifySignature(c.signatureAlgorithm, parent, c.signature, c.tbs).then((ok) => { state.textContent = ok ? ui.verified : ui.bad; state.classList.add(ok ? 'ok' : 'no'); }).catch(() => { state.textContent = ''; });
-    else if (root) state.classList.add('ok');
+    else if (data.trust.root) state.classList.add('ok');
     return h('li', {}, h('b', {}, nameText(c.subject)), h('span', {}, `${c.key.type === 'EC' ? c.key.curve : `${c.key.type} ${c.key.bits}`}, ${day(c.validity.from)} – ${day(c.validity.to)}`), state);
   });
   return [h('ol', { class: 'chain' }, ...cards), ...wires(scene)];

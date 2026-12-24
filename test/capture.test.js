@@ -9,11 +9,12 @@ import { encode, decode, keylog } from '../src/core/trace.js';
 import { toPcapng } from '../src/core/pcapng.js';
 import { buildTcp, checksum, parsePacket, FLAGS } from '../src/core/ip.js';
 import { replay } from '../src/core/client.js';
+import { verifySignature } from '../src/core/keys.js';
 import { parseHead, readBody, inflate } from '../src/core/http.js';
 import { concat, leaves, text, u16, utf8 } from '../src/core/bytes.js';
 import { parseMessage, encodeName } from '../src/core/dns.js';
 import { tell } from '../src/core/story.js';
-import { chain } from './helpers/ca.js';
+import { chain, issue, keyPair } from './helpers/ca.js';
 import { everyByte } from './helpers/covered.js';
 
 const PAGE = '<!doctype html><title>hi</title><h1>Hello</h1>';
@@ -84,6 +85,26 @@ test('refuses certificates nobody vouched for, expired ones, and other people’
     server.close();
   }
   dns.close();
+});
+
+test('walks to the root past a certificate that is only there for older machines', async () => {
+  const pki = chain('ec', ['page.test']);
+  const old = issue({ subject: { CN: 'an older root' }, keys: keyPair('ec'), ca: true });
+  const cross = issue({ subject: pki.root.subject, keys: pki.root.keys, issuer: old, ca: true });
+  const dns = await resolver();
+  const server = https.createServer({ cert: pki.pem + cross.pem, key: pki.key }, page(false));
+  const port = await listen(server);
+  try {
+    for (const [root, names] of /** @type {[any, string[]][]} */ ([
+      [pki.root, ['page.test', 'everybyte test intermediate', 'everybyte test root']],
+      [old, ['page.test', 'everybyte test intermediate', 'everybyte test root', 'an older root']],
+    ])) {
+      const trace = await capture(`https://page.test:${port}/`, { servers: dns.servers, extraRoots: [root.der] });
+      const { path } = (await tell(trace)).steps.find((s) => s.id === 'certificate').data;
+      assert.deepEqual(path.map((c) => c.subject.CN), names);
+      for (const [i, c] of path.slice(0, -1).entries()) assert.ok(await verifySignature(c.signatureAlgorithm, path[i + 1], c.signature, c.tbs), `${c.subject.CN} is signed by the next one`);
+    }
+  } finally { server.close(); dns.close(); }
 });
 
 test('captures plain http, with nothing to decrypt', async () => {
