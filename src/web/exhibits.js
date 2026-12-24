@@ -157,6 +157,12 @@ function paint(canvas, plan, { width, view, count = Infinity, outlines = false }
   }
 }
 
+/** Draw again when an element gets wider or narrower. Drawing changes its height, and that must not start another round. */
+function onWidth(el, run) {
+  let last = -1;
+  new ResizeObserver(([{ contentRect: { width } }]) => { if (width !== last) { last = width; requestAnimationFrame(run); } }).observe(el);
+}
+
 function boxes(/** @type {Scene} */ { story, words: { ui } }) {
   const canvas = h('canvas', { class: 'page-canvas', role: 'img', 'aria-label': ui.outlines });
   const wrap = h('div', { class: 'canvas-wrap' }, canvas);
@@ -170,7 +176,7 @@ function boxes(/** @type {Scene} */ { story, words: { ui } }) {
     paint(canvas, plan, { width, view: Math.min(room, width), outlines: true });
   };
   range.addEventListener('input', run);
-  new ResizeObserver(run).observe(wrap);
+  onWidth(wrap, run);
   return [h('div', { class: 'control' }, h('label', { for: 'win' }, ui.width), range, out), wrap];
 }
 
@@ -193,7 +199,7 @@ function pixels(/** @type {Scene} */ { story, words: { ui }, step }) {
   };
   range.addEventListener('input', () => { cancelAnimationFrame(frame); draw(); });
   let ready = false;
-  new ResizeObserver(() => { measureAll(); if (!ready) { ready = true; play(); } else { range.value = String(plan.paints.length); draw(); } }).observe(wrap);
+  onWidth(wrap, () => { measureAll(); if (!ready) { ready = true; play(); } else { range.value = String(plan.paints.length); draw(); } });
   const files = step.data.resources;
   return [
     h('div', { class: 'control' }, h('label', { for: 'ops' }, ui.items), range, out, h('button', { type: 'button', class: 'act', onclick: play }, ui.play)), wrap,
