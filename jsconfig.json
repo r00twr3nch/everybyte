@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "NodeNext", "moduleResolution": "NodeNext",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"], "types": ["node"],
+    "checkJs": true, "allowJs": true, "noEmit": true, "strict": true,
+    "noImplicitAny": false, "strictNullChecks": false, "useUnknownInCatchVariables": false,
+    "skipLibCheck": true
+  },
+  "include": ["bin", "src", "test"]
+}

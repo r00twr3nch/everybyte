@@ -1,0 +1,23 @@
+{
+  "name": "everybyte",
+  "version": "0.1.0",
+  "description": "Press Enter. See every byte that happens next. A from-scratch DNS, TLS 1.3 and HTTP client that records a real page load and plays it back, byte by byte.",
+  "type": "module",
+  "bin": { "everybyte": "bin/everybyte.js" },
+  "exports": { ".": "./src/core/index.js", "./capture": "./src/node/capture.js" },
+  "files": ["bin", "src", "traces", "index.html", "README.md", "LICENSE"],
+  "scripts": {
+    "start": "node bin/everybyte.js serve",
+    "test": "node --test \"test/*.test.js\"",
+    "typecheck": "tsc -p jsconfig.json",
+    "check": "npm run typecheck && npm test"
+  },
+  "engines": { "node": ">=20" },
+  "keywords": ["tls", "tls13", "dns", "http", "networking", "education", "visualization", "from-scratch", "wireshark", "pcapng", "interview", "zero-dependency"],
+  "author": "r00twr3nch (https://github.com/r00twr3nch)",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/r00twr3nch/everybyte.git" },
+  "homepage": "https://r00twr3nch.github.io/everybyte/",
+  "bugs": "https://github.com/r00twr3nch/everybyte/issues",
+  "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.9.0" }
+}
