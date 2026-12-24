@@ -13,13 +13,17 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
  */
 export function serve({ trace, port = 0 } = {}) {
   const server = createServer((req, res) => {
-    const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const refuse = (status, why) => { res.writeHead(status, { 'content-type': 'text/plain' }); res.end(why); };
+    // A page elsewhere could point its own name at 127.0.0.1 and ask for the trace. It cannot fake this header.
+    if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host ?? '')) return refuse(403, 'Only for this machine');
+    let path;
+    try { path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); } catch { return refuse(400, 'That is not an address'); }
     if (path === '/traces/local.json' && trace) { res.writeHead(200, { 'content-type': TYPES['.json'], 'cache-control': 'no-store' }); return res.end(JSON.stringify(trace)); }
     const file = normalize(join(ROOT, path === '/' ? 'index.html' : path));
     const allowed = file === join(ROOT, 'index.html') || ['src', 'traces', 'docs'].some((d) => file.startsWith(join(ROOT, d) + sep));
     let found = false;
     try { found = allowed && statSync(file).isFile(); } catch { /* not there */ }
-    if (!found) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('Not here'); }
+    if (!found) return refuse(404, 'Not here');
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache' });
     createReadStream(file).pipe(res);
   });
