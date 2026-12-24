@@ -28,7 +28,7 @@ for (const site of SITES) {
   const id = normalize(site).hostname;
   if (wanted.length && !wanted.includes(id)) continue;
   try {
-    const trace = await capture(site, { vantage: 'GitHub Actions', servers: ['1.1.1.1'] });
+    const trace = await capture(site, { vantage: 'GitHub Actions', servers: ['1.1.1.1', '8.8.8.8'], maxBody: 262144 });
     const story = await tell(trace);
     const response = story.steps.find((s) => s.id === 'response')?.data;
     if (response?.status !== 200) throw new Error(`answered ${response?.status ?? 'nothing'}`);
