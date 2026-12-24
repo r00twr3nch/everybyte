@@ -6,12 +6,13 @@
 :root {
   color-scheme: light;
   --paper: #f1f4f5; --panel: #fff; --ink: #14212b; --soft: #4d5f6d; --line: #cbd6dc; --wash: #e3eaed; --deep: #050b10;
-  --c0: #9c623e; --c1: #db3a2c; --c2: #f0832b; --c3: #efc11f; --c4: #2f8f4e; --c5: #2e74c4; --c6: #8557ae; --c7: #84909a;
+  --c0: #9c623e; --c1: #db3a2c; --c2: #f0832b; --c3: #efc11f; --c4: #27833f; --c5: #2e74c4; --c6: #8557ae; --c7: #84909a;
   --o0: #fff; --o1: #fff; --o2: #14212b; --o3: #14212b; --o4: #fff; --o5: #fff; --o6: #fff; --o7: #14212b;
+  --good: #1d6d34; --bad: #b3271b;
 }
-:root[data-theme="dark"] { color-scheme: dark; --paper: #0f181f; --panel: #17232c; --ink: #e8eff3; --soft: #9fb1bd; --line: #2c3c48; --wash: #1e2c36; --deep: #050b10; --c0: #b57850; --c4: #3aa55c; --c5: #4a8fdc; --c6: #a072cb; --o4: #06120a; --o5: #06101a; --o0: #140a04; --o6: #10061a; }
+:root[data-theme="dark"] { color-scheme: dark; --paper: #0f181f; --panel: #17232c; --ink: #e8eff3; --soft: #9fb1bd; --line: #2c3c48; --wash: #1e2c36; --deep: #050b10; --c0: #b57850; --c4: #3aa55c; --c5: #4a8fdc; --c6: #a072cb; --o4: #06120a; --o5: #06101a; --o0: #140a04; --o6: #10061a; --good: #5fc780; --bad: #ff8172; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { color-scheme: dark; --paper: #0f181f; --panel: #17232c; --ink: #e8eff3; --soft: #9fb1bd; --line: #2c3c48; --wash: #1e2c36; --c0: #b57850; --c4: #3aa55c; --c5: #4a8fdc; --c6: #a072cb; --o4: #06120a; --o5: #06101a; --o0: #140a04; --o6: #10061a; }
+  :root:not([data-theme="light"]) { color-scheme: dark; --paper: #0f181f; --panel: #17232c; --ink: #e8eff3; --soft: #9fb1bd; --line: #2c3c48; --wash: #1e2c36; --c0: #b57850; --c4: #3aa55c; --c5: #4a8fdc; --c6: #a072cb; --o4: #06120a; --o5: #06101a; --o0: #140a04; --o6: #10061a; --good: #5fc780; --bad: #ff8172; }
 }
 .l0, .w0 { --wire: var(--c0); --on: var(--o0); } .l1, .w1 { --wire: var(--c1); --on: var(--o1); } .l2, .w2 { --wire: var(--c2); --on: var(--o2); } .l3, .w3 { --wire: var(--c3); --on: var(--o3); }
 .l4, .w4 { --wire: var(--c4); --on: var(--o4); } .l5, .w5 { --wire: var(--c5); --on: var(--o5); } .l6, .w6 { --wire: var(--c6); --on: var(--o6); } .l7, .w7 { --wire: var(--c7); --on: var(--o7); }
@@ -51,7 +52,7 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; strok
 .keycap svg { width: 30px; height: 30px; }
 .keycap:hover { background: #263947; }
 .keycap:active, .keycap.down { transform: translateY(7px); box-shadow: 0 1px 0 var(--deep), 0 1px 0 1px var(--deep); }
-.error { grid-column: 1 / -1; color: var(--c1); font-weight: 600; font-size: 15px; } .error:empty { display: none; }
+.error { grid-column: 1 / -1; color: var(--bad); font-weight: 600; font-size: 15px; } .error:empty { display: none; }
 .sites { display: flex; flex-wrap: wrap; align-content: start; gap: 4px; margin-left: -9px; grid-column: 1; }
 .sites button { background: none; border: 0; padding: 5px 9px; border-radius: 7px; font-size: 16px; font-weight: 550; text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .sites button:hover { background: var(--wash); text-decoration-color: var(--ink); }
@@ -115,9 +116,9 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; strok
 .family { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; } .secret { grid-column: 1 / -1; padding: 9px 0 9px 18px; border-left: 8px solid var(--c4); } .secret.root { border-color: var(--c3); } .secret.leaf { grid-column: auto; border-color: var(--c5); } .secret.leaf + .leaf { border-color: var(--c6); }
 .secret b { font-weight: 700; font-size: 15px; } .secret code { display: block; font-size: 13px; color: var(--soft); overflow-wrap: anywhere; line-height: 1.5; }
 .chain { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 22px; } .chain li { border-top: 8px solid var(--c4); padding-top: 10px; display: grid; gap: 2px; align-content: start; position: relative; } .chain li:not(:last-child)::after { content: ""; position: absolute; right: -22px; top: -8px; width: 22px; height: 8px; background: repeating-linear-gradient(90deg, var(--c4) 0 4px, transparent 4px 8px); }
-.chain b { font-weight: 750; overflow-wrap: anywhere; } .chain span { font-size: 13px; color: var(--soft); } .check { font-size: 14px; font-weight: 600; } .check.ok { color: var(--c4); } .check.no { color: var(--c1); }
+.chain b { font-weight: 750; overflow-wrap: anywhere; } .chain span { font-size: 13px; color: var(--soft); } .check { font-size: 14px; font-weight: 600; } .check.ok { color: var(--good); } .check.no { color: var(--bad); }
 .experiment { display: grid; grid-template-columns: minmax(0, 1.500fr) minmax(200px, 1fr); border: 2px solid var(--c5); border-radius: 12px; background: var(--panel); overflow: hidden; } .experiment.broken { border-color: var(--c1); }
-.message { padding: 16px 18px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; } .broken .message { color: var(--c1); } .experiment-side { padding: 16px 18px; background: var(--wash); display: flex; flex-direction: column; gap: 14px; justify-content: space-between; align-items: start; } .verdict { font-size: 15px; line-height: 1.45; }
+.message { padding: 16px 18px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; } .broken .message { color: var(--bad); } .experiment-side { padding: 16px 18px; background: var(--wash); display: flex; flex-direction: column; gap: 14px; justify-content: space-between; align-items: start; } .verdict { font-size: 15px; line-height: 1.45; }
 .act { border: 0; border-radius: 9px; background: var(--ink); color: var(--paper); padding: 8px 16px; font-size: 15px; font-weight: 650; } .act:hover { background: color-mix(in srgb, var(--ink), var(--c5) 40%); }
 .bars { display: grid; gap: 12px; margin-bottom: 6px; } .bar { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: baseline; } .bar span { grid-column: 1 / -1; display: block; height: 30px; background: var(--c7); border-radius: 3px; } .bar.thin span { background: var(--c5); } .bar small { color: var(--soft); font-size: 15px; }
 .sprout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .source, .tree { background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; height: min(56dvh, 520px); overflow: auto; padding: 14px 16px; font-size: 13.500px; line-height: 1.55; position: relative; } .source { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--soft); } mark { background: var(--c6); color: var(--o6); border-radius: 3px; }
