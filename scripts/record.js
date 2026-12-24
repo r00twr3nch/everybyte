@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Record the sites the web player offers. It runs in GitHub Actions, so the
 // packets in traces/ crossed the real internet and anyone can check the log.
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { capture } from '../src/node/capture.js';
 import { encode, decode } from '../src/core/trace.js';
@@ -31,8 +32,9 @@ for (const site of SITES) {
     const story = await tell(trace);
     const response = story.steps.find((s) => s.id === 'response')?.data;
     if (response?.status !== 200) throw new Error(`answered ${response?.status ?? 'nothing'}`);
-    writeFileSync(file(id), `${JSON.stringify(encode(trace))}\n`);
-    console.log(`${id}: ${story.total.toFixed(1)} ms, ${story.steps.length} steps`);
+    const json = `${JSON.stringify(encode(trace))}\n`;
+    writeFileSync(file(id), json);
+    console.log(`${id}: ${trace.tcp.remote.address}, ${story.total.toFixed(1)} ms, sha256 ${createHash('sha256').update(json).digest('hex')}`);
   } catch (e) {
     failed.push(id);
     console.error(`${id}: ${e.layer ? `${e.layer}: ` : ''}${e.message}`);

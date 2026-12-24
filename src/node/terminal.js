@@ -57,7 +57,7 @@ export function render(story, words, { color = true, width = 80, showBytes = fal
     if (showBytes) for (const p of step.packets) out.push(`${indent}`, `${indent}${c.dim(`${p.label}, ${p.bytes.length} bytes, ${p.origin}`)}`, dump(p, c, { indent }));
     out.push(i < story.steps.length - 1 && story.steps[i + 1].layer === layer ? `  ${tick}` : '');
   }
-  if (total > 0.01 && story.events.length) {
+  if (total > 0.01 && story.steps.at(-1).id !== 'stopped') {
     const cells = Array.from({ length: bar }, (_, i) => { const t = (i / bar) * total; const s = story.steps.filter((x) => x.at <= t && x.until > x.at).at(-1) ?? story.steps[2] ?? story.steps[0]; return c.rgb(RIBBON[LAYERS.indexOf(s.layer) % RIBBON.length])('█'); });
     out.push(`  ${cells.join('')}`, `  ${c.bold(`${total.toFixed(1)} ms`)} ${c.dim(words.ui.summary.toLowerCase())}`, '');
   }
