@@ -130,7 +130,7 @@ function drawStory() {
     h('p', { class: 'when' }, h('b', { class: 'layer' }, words.layers[step.layer]), h('span', {}, `${ui.step(index + 1, story.steps.length)}${step.until ? `, ${ms(step.until)}` : ''}`)),
     title,
     h('div', { class: 'say' }, ...[...say.text(step.data), ...(say.web?.(step.data) ?? [])].map((p) => h('p', {}, p))),
-    ...(step.id === 'stopped' ? [commandLine(`${COMMAND} ${story.target.host} --open`)] : []),
+    ...(step.id === 'stopped' && step.data.layer === 'browser' ? [commandLine(`${COMMAND} ${story.target.host} --open`)] : []),
     ...exhibit({ step, story, words, trace }),
     ...(last && trace.tcp ? [h('div', { class: 'takeaway' }, h('h2', {}, `${ui.summary}: ${ms(story.total)}`), h('p', {}, ui.from(trace.vantage, new Date(trace.capturedAt).toLocaleDateString(words.code, { dateStyle: 'long' }))), h('div', {}, ...downloads(trace, story.target.host)))] : []),
   );
