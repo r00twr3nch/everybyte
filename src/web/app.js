@@ -126,7 +126,7 @@ function drawStory() {
   const rail = h('nav', { class: 'rail', 'aria-label': ui.timeline }, cable, h('ol', {}, ...groups.map(({ l, steps }, i) => h('li', { class: `l${i}${steps.length ? '' : ' none'}` }, h('b', {}, words.layers[l]), h('ol', {}, ...steps.map(({ s, i: k }) => h('li', {}, h('a', { href: `#/${open.id}/${s.id}`, 'aria-current': k === index ? 'step' : null }, words.steps[s.id].title(s.data)))))))));
   const title = h('h1', { tabindex: -1 }, say.title(step.data));
   const last = index === story.steps.length - 1;
-  const stage = h('article', { class: `stage l${reached}` },
+  const stage = h('article', { class: `stage l${reached}`, 'data-step': `${open.id}/${step.id}` },
     h('p', { class: 'when' }, h('b', { class: 'layer' }, words.layers[step.layer]), h('span', {}, `${ui.step(index + 1, story.steps.length)}${step.until ? `, ${ms(step.until)}` : ''}`)),
     title,
     h('div', { class: 'say' }, ...[...say.text(step.data), ...(say.web?.(step.data) ?? [])].map((p) => h('p', {}, p))),

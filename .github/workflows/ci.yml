@@ -29,3 +29,23 @@ jobs:
         with: { node-version: 24 }
       - run: npm ci
       - run: npm run typecheck
+  browsers:
+    # Every step of every recording, in English on a desktop and in Turkish on a phone.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, browsers: chromium firefox }
+          - { os: macos-latest, browsers: webkit }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm install --no-save playwright@1.66.1
+      - run: npx playwright install --with-deps ${{ matrix.browsers }}
+      - run: node scripts/browsers.js ${{ matrix.browsers }}
+        env: { SHOTS: shots }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "screens-${{ matrix.os }}", path: shots, retention-days: 14 }
