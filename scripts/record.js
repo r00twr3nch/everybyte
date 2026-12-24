@@ -15,7 +15,6 @@ const SITES = [
   'www.wikipedia.org',
   'github.com',
   'www.google.com',
-  'text.npr.org',
   'http://info.cern.ch', // the first website ever, still without TLS
 ];
 
