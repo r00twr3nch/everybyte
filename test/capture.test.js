@@ -98,7 +98,7 @@ test('captures plain http, with nothing to decrypt', async () => {
 
 test('names the layer that failed', async () => {
   const server = http.createServer(); const port = await listen(server); server.close();
-  await assert.rejects(capture(`http://127.0.0.1:${port}/`), (/** @type {any} */ e) => e.layer === 'tcp');
+  await assert.rejects(capture(`http://127.0.0.1:${port}/`), (/** @type {any} */ e) => e.layer === 'tcp' && /nothing on it is listening/.test(e.message));
 });
 
 test('rebuilt TCP headers have checksums that add up', () => {

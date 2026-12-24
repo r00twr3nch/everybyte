@@ -19,7 +19,7 @@ export async function lookup(input) {
     const message = parseMessage(answer);
     if (!addresses(message).length && type === 'A' && !message.rcode) continue;
     return {
-      url: url.href, capturedAt: new Date().toISOString(), vantage: 'this tab', plain: null, tls: null, tcp: null, truncated: false,
+      typed: input, url: url.href, capturedAt: new Date().toISOString(), vantage: 'this tab', plain: null, tls: null, tcp: null, truncated: false,
       dns: { server: '1.1.1.1', port: 443, query, answer, transport: /** @type {const} */ ('https') },
       marks: { dns: /** @type {[number, number]} */ ([at, performance.now() - started]), tcp: null, tls: null, http: null, firstByte: 0 },
       failure: addresses(message).length ? { layer: 'browser', message: '' } : { layer: 'dns', message: `${url.hostname} does not exist, or has no address.` },

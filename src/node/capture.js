@@ -14,6 +14,15 @@ export class CaptureError extends Error {
   constructor(message, layer, trace) { super(message); this.name = 'CaptureError'; this.layer = layer; this.trace = trace; }
 }
 
+/** What the operating system means when a connection fails. */
+const PLAIN = {
+  ECONNREFUSED: (port) => `The machine answered, but nothing on it is listening on port ${port}.`,
+  ECONNRESET: () => 'The server dropped the connection in the middle.',
+  ETIMEDOUT: () => 'Nobody answered. The packets went out and nothing came back.',
+  EHOSTUNREACH: () => 'There is no route from here to that address.',
+  ENETUNREACH: () => 'This network has no route to that address.',
+};
+
 /**
  * Load a page for real and write down every byte.
  * @param {string} input
@@ -27,7 +36,7 @@ export async function capture(input, { insecure = false, maxBody = 65536, timeou
   const started = performance.now();
   const now = () => Math.round((performance.now() - started) * 1000) / 1000;
   /** @type {any} */
-  const trace = { url: href, capturedAt, vantage, dns: null, tcp: null, tls: null, plain: null, truncated: false, marks: { dns: null, tcp: null, tls: null, http: null, firstByte: 0 } };
+  const trace = { typed: input.trim(), url: href, capturedAt, vantage, dns: null, tcp: null, tls: null, plain: null, truncated: false, marks: { dns: null, tcp: null, tls: null, http: null, firstByte: 0 } };
   /** @type {Layer} */
   let layer = 'dns';
   let socket;
@@ -95,7 +104,7 @@ export async function capture(input, { insecure = false, maxBody = 65536, timeou
     trace.marks.http = [asked, now()];
     return trace;
   } catch (e) {
-    throw new CaptureError(e.message, e.layer ?? layer, trace);
+    throw new CaptureError(PLAIN[e.code]?.(port) ?? e.message, e.layer ?? layer, trace);
   } finally {
     clearTimeout(deadline);
     socket?.destroy();

@@ -6,7 +6,7 @@ export default {
   layers: { keyboard: 'Keyboard', address: 'Address', dns: 'DNS', tcp: 'TCP', tls: 'TLS', http: 'HTTP', page: 'Page' },
   ui: {
     title: 'Press Enter. See every byte.',
-    lede: 'It is the most asked interview question in tech: what happens after you type an address and press Enter? Here is the answer, played back from a real page load.',
+    lede: 'It is the classic interview question: what happens after you type an address and press Enter? Here is the answer, played back from a real page load.',
     address: 'Address to load', enter: 'Enter', go: 'Load this page',
     recorded: 'Recorded page loads', next: 'Next', back: 'Back', restart: 'Start over',
     step: (n, of) => `Step ${n} of ${of}`,
@@ -26,7 +26,7 @@ export default {
   },
   steps: {
     key: { title: () => 'A key goes down', text: () => ['One switch closes, and the keyboard sends the computer eight bytes. The third one says which key: 0x28 is Enter.'], web: () => ['These are the first bytes of the trip. Point at any of them, here or later, and it will tell you what it is for.'] },
-    url: { title: () => 'An address, or a search?', text: (d) => [`No spaces and a dot in the middle, so this is an address. The browser fills in what you left out: ${d.secure ? 'https:// in front, and port 443, the door https always uses' : 'port 80, the door http always uses'}.`, 'Each piece is a job for a different layer. The host goes to DNS, the port to TCP, the path to HTTP.'] },
+    url: { title: () => 'An address, or a search?', text: (d) => [`${d.host.includes('.') ? 'No spaces and a dot in the middle, so this is an address.' : 'No spaces, so this is an address.'} ${d.filled.scheme || d.filled.port ? `The browser fills in what you left out: ${[d.filled.scheme && 'https:// in front', d.filled.port && `port ${d.port}, the door ${d.secure ? 'https' : 'http'} always uses`].filter(Boolean).join(', and ')}.` : 'It says everything there is to say, so the browser has nothing to fill in.'}`, 'Each piece is a job for a different layer. The host goes to DNS, the port to TCP, the path to HTTP.'] },
     ask: { title: (d) => `Where is ${d.host}?`, text: (d) => [`Computers find each other by number, not by name. So the first thing to leave the machine is a ${d.size} byte question to the resolver at ${d.server}.`, d.doh ? 'It travels inside HTTPS, because that is the only way a web page can ask. Your operating system usually sends it in the clear.' : 'It is not encrypted. Anyone along the way can read which site you are about to visit.'] },
     answer: { title: (d) => d.address ?? 'Nobody by that name', text: (d) => !d.address ? [`The answer took ${ms(d.ms)}, and it holds no address. Without a number there is nobody to connect to.`] : [`The answer took ${ms(d.ms)}. ${d.aliases.length ? `The name turned out to be an alias of ${d.aliases.at(-1)}. ` : ''}It stays valid for ${span(d.ttl, 'en')}, and until then nobody on this machine has to ask again.`, 'Look at the name inside the answer: it is only two bytes long. They mean “same name as earlier in this message”, a trick from the eighties to save space.'] },
     connect: { title: () => 'Knock, answer, step in', text: (d) => [`Three small packets open the connection. Nothing useful has been said yet, and it already cost a full trip to the server and back: ${ms(d.ms)}.`, `Light in glass covers about 200 km per millisecond, so this server cannot be more than ${d.km.toLocaleString('en')} km away.`] },

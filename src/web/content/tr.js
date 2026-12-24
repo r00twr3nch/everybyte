@@ -6,7 +6,7 @@ export default {
   layers: { keyboard: 'Klavye', address: 'Adres', dns: 'DNS', tcp: 'TCP', tls: 'TLS', http: 'HTTP', page: 'Sayfa' },
   ui: {
     title: 'Enter’a bas. Her byte’ı gör.',
-    lede: 'Yazılım mülakatlarının en çok sorulan sorusu: Adresi yazıp Enter’a bastıktan sonra ne olur? Cevap burada, gerçek bir sayfa yüklemesinden kaydedildi, adım adım oynuyor.',
+    lede: 'Yazılım mülakatlarının klasik sorusu: Adresi yazıp Enter’a bastıktan sonra ne olur? Cevap burada, gerçek bir sayfa yüklemesinden kaydedildi, adım adım oynuyor.',
     address: 'Açılacak adres', enter: 'Enter', go: 'Bu sayfayı aç',
     recorded: 'Kayıtlı sayfa yüklemeleri', next: 'İleri', back: 'Geri', restart: 'Başa dön',
     step: (n, of) => `Adım ${n} / ${of}`,
@@ -26,7 +26,7 @@ export default {
   },
   steps: {
     key: { title: () => 'Bir tuş iniyor', text: () => ['Bir anahtar kapanıyor ve klavye bilgisayara sekiz byte gönderiyor. Hangi tuş olduğunu üçüncüsü söylüyor: 0x28, yani Enter.'], web: () => ['Yolculuğun ilk byte’ları bunlar. Burada ya da ileride, herhangi birinin üzerine gel, ne işe yaradığını söylesin.'] },
-    url: { title: () => 'Adres mi, arama mı?', text: (d) => [`Boşluk yok, ortada nokta var: demek ki bu bir adres. Yazmadığını tarayıcı tamamlıyor: ${d.secure ? 'başa https://, sona da https’in hep kullandığı kapı olan 443' : 'http’nin hep kullandığı kapı olan 80'}.`, 'Her parça başka bir katmanın işi. Alan adı DNS’e, port TCP’ye, yol HTTP’ye gidiyor.'] },
+    url: { title: () => 'Adres mi, arama mı?', text: (d) => [`${d.host.includes('.') ? 'Boşluk yok, ortada nokta var: demek ki bu bir adres.' : 'Boşluk yok: demek ki bu bir adres.'} ${d.filled.scheme || d.filled.port ? `Yazmadığını tarayıcı tamamlıyor: ${[d.filled.scheme && 'başa https://', d.filled.port && `${d.filled.scheme ? 'sona da ' : ''}${d.secure ? 'https’in' : 'http’nin'} hep kullandığı kapı olan ${d.port}`].filter(Boolean).join(', ')}.` : 'Eksik bir şey yok, tarayıcıya tamamlayacak iş kalmıyor.'}`, 'Her parça başka bir katmanın işi. Alan adı DNS’e, port TCP’ye, yol HTTP’ye gidiyor.'] },
     ask: { title: (d) => `${d.host} nerede?`, text: (d) => [`Bilgisayarlar birbirini isimle değil numarayla bulur. Bu yüzden makineden ilk çıkan şey, ${d.server} adresindeki çözümleyiciye giden ${d.size} byte’lık bir soru.`, d.doh ? 'HTTPS’in içinde yol alıyor, çünkü bir web sayfası yalnızca böyle sorabilir. İşletim sistemin bunu genellikle açıktan gönderir.' : 'Şifreli değil. Yol üstündeki herkes birazdan hangi siteye gireceğini okuyabilir.'] },
     answer: { title: (d) => d.address ?? 'Bu isimde kimse yok', text: (d) => !d.address ? [`Cevap ${ms(d.ms)} sürdü ve içinde adres yok. Numara olmadan bağlanacak kimse de yok.`] : [`Cevap ${ms(d.ms)} sürdü. ${d.aliases.length ? `Meğer bu isim, ${d.aliases.at(-1)} için bir takma admış. ` : ''}${span(d.ttl, 'tr')} boyunca geçerli, o zamana kadar bu makinede kimsenin yeniden sorması gerekmiyor.`, 'Cevabın içindeki isme bak: yalnızca iki byte. “Bu mesajda daha önce geçen isim” demek, yer kazanmak için seksenlerden kalma bir numara.'] },
     connect: { title: () => 'Kapıyı çal, cevabı al, gir', text: (d) => [`Bağlantıyı üç küçük paket açıyor. Daha işe yarar tek söz edilmedi ama sunucuya bir gidiş dönüş çoktan harcandı: ${ms(d.ms)}.`, `Işık camda milisaniyede yaklaşık 200 km yol alır. Demek ki bu sunucu en fazla ${d.km.toLocaleString('tr')} km uzakta olabilir.`] },

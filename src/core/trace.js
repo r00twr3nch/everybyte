@@ -7,6 +7,7 @@ import { fromBase64, hex, toBase64 } from './bytes.js';
  *
  * @typedef {{ dir: 'out' | 'in', t: number, bytes: Uint8Array }} Chunk
  * @typedef {object} Trace
+ * @property {string} [typed]  What went into the address bar, before the browser completed it.
  * @property {string} url
  * @property {string} capturedAt
  * @property {string} vantage  Where it was recorded from, in words.

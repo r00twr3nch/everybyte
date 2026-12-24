@@ -5,15 +5,16 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { capture } from '../src/node/capture.js';
 import { encode, decode } from '../src/core/trace.js';
 import { tell } from '../src/core/story.js';
+import { normalize } from '../src/core/url.js';
 
 const SITES = [
-  'https://example.com/',
-  'https://news.ycombinator.com/',
-  'https://www.wikipedia.org/',
-  'https://github.com/',
-  'https://www.google.com/',
-  'https://text.npr.org/',
-  'http://info.cern.ch/', // the first website ever, still without TLS
+  'example.com',
+  'news.ycombinator.com',
+  'www.wikipedia.org',
+  'github.com',
+  'www.google.com',
+  'text.npr.org',
+  'http://info.cern.ch', // the first website ever, still without TLS
 ];
 
 const folder = new URL('../traces/', import.meta.url);
@@ -22,11 +23,11 @@ mkdirSync(folder, { recursive: true });
 
 const wanted = process.argv.slice(2);
 const failed = [];
-for (const url of SITES) {
-  const id = new URL(url).hostname;
+for (const site of SITES) {
+  const id = normalize(site).hostname;
   if (wanted.length && !wanted.includes(id)) continue;
   try {
-    const trace = await capture(url, { vantage: 'GitHub Actions', servers: ['1.1.1.1'] });
+    const trace = await capture(site, { vantage: 'GitHub Actions', servers: ['1.1.1.1'] });
     const story = await tell(trace);
     const response = story.steps.find((s) => s.id === 'response')?.data;
     if (response?.status !== 200) throw new Error(`answered ${response?.status ?? 'nothing'}`);
@@ -39,8 +40,8 @@ for (const url of SITES) {
 }
 
 // The list on the front page: whatever has a recording, in the order above.
-const index = SITES.flatMap((url) => {
-  const id = new URL(url).hostname;
+const index = SITES.flatMap((site) => {
+  const id = normalize(site).hostname;
   try {
     const trace = decode(JSON.parse(readFileSync(file(id), 'utf8')));
     return [{ id, url: trace.url, host: id, total: trace.marks.http[1], marks: trace.marks }];

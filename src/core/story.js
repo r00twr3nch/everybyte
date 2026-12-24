@@ -49,7 +49,7 @@ function readGzip(/** @type {Uint8Array} */ body, complete) {
  * @param {import('./trace.js').Trace & { failure?: { layer: string, message: string } }} trace
  */
 export async function tell(trace) {
-  const target = dissect(new URL(trace.url));
+  const target = dissect(trace.typed ?? trace.url);
   const { marks } = trace;
   /** @type {Step[]} */ const steps = [];
   /** @type {Event[]} */ const events = [];
@@ -64,7 +64,8 @@ export async function tell(trace) {
 
   const down = report('Enter');
   add('key', 'keyboard', 0, 0, {}, [packet('Enter', 'in', down, parseReport(down).fields, { origin: 'rebuilt' })]);
-  add('url', 'address', 0, 0, { parts: target.parts, port: target.port, path: target.path });
+  const filled = (key) => target.parts.some((p) => p.key === key && p.implied);
+  add('url', 'address', 0, 0, { parts: target.parts, port: target.port, path: target.path, filled: { scheme: filled('url.scheme'), port: filled('url.port') } });
 
   if (trace.dns) {
     const { query, answer, server } = trace.dns;
