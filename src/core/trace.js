@@ -10,7 +10,7 @@ import { fromBase64, hex, toBase64 } from './bytes.js';
  * @property {string} url
  * @property {string} capturedAt
  * @property {string} vantage  Where it was recorded from, in words.
- * @property {{ server: string, port: number, query: Uint8Array, answer: Uint8Array } | null} dns
+ * @property {{ server: string, port: number, query: Uint8Array, answer: Uint8Array, transport?: 'udp' | 'https' } | null} dns
  * @property {{ local: import('./ip.js').End, remote: import('./ip.js').End }} tcp
  * @property {{ suite: number, group: string, alpn: string | null, records: Chunk[], secrets: Record<string, Uint8Array>, trust: Trust } | null} tls
  * @property {{ chunks: Chunk[] } | null} plain  Only for http://, where there is nothing to decrypt.

@@ -72,7 +72,7 @@ export async function tell(trace) {
     const [from, to] = marks.dns;
     const final = a.answers.filter((r) => r.type === 'A' || r.type === 'AAAA');
     events.push({ t: from, dir: 'out', size: query.length, layer: 'dns' }, { t: to, dir: 'in', size: answer.length, layer: 'dns' });
-    add('ask', 'dns', from, from, { server, size: query.length }, [packet('DNS question', 'out', query, q.fields)]);
+    add('ask', 'dns', from, from, { server, size: query.length, doh: trace.dns.transport === 'https' }, [packet('DNS question', 'out', query, q.fields)]);
     add('answer', 'dns', from, to, { server, ms: to - from, size: answer.length, address: trace.tcp?.remote.address ?? addresses(a)[0], ttl: final[0]?.ttl ?? 0, aliases: a.answers.filter((r) => r.type === 'CNAME').map((r) => r.data), count: final.length }, [packet('DNS answer', 'in', answer, a.fields)]);
   }
   if (!trace.tcp || !marks.tcp) return finish();
@@ -105,7 +105,7 @@ export async function tell(trace) {
     };
     const [hello, reply] = [records.find((r) => r.dir === 'out'), records.find((r) => r.dir === 'in')];
     const offered = parseRecord(hello.bytes).messages[0];
-    add('hello', 'tls', hello.t, hello.t, { size: hello.bytes.length, suites: offered.suites.length, groups: offered.groups }, [packet('ClientHello', 'out', hello.bytes, raw(hello).fields)]);
+    add('hello', 'tls', marks.tls?.[0] ?? hello.t, hello.t, { size: hello.bytes.length, suites: offered.suites.length, groups: offered.groups }, [packet('ClientHello', 'out', hello.bytes, raw(hello).fields)]);
     const keys = await schedule(suite, secrets.shared);
     add('agree', 'tls', hello.t, reply.t, { ms: reply.t - hello.t, suite: suite.name, group, secrets, handshake: keys.handshake, master: keys.master }, [packet('ServerHello', 'in', reply.bytes, raw(reply).fields)]);
     const [cert, proof, theirs, ours] = [inside('in', 'Certificate'), inside('in', 'CertificateVerify'), inside('in', 'Finished'), inside('out', 'Finished')];
