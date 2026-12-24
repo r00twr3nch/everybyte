@@ -3,6 +3,8 @@ name: record
 on:
   workflow_dispatch:
   schedule: [{ cron: "23 5 3 * *" }]
+  # The list of sites lives in the script, so a change there means recording again.
+  push: { branches: [main], paths: [scripts/record.js] }
 permissions: { contents: write, actions: write }
 concurrency: { group: record }
 jobs:

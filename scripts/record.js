@@ -7,6 +7,7 @@ import { capture } from '../src/node/capture.js';
 import { encode, decode } from '../src/core/trace.js';
 import { tell } from '../src/core/story.js';
 import { normalize } from '../src/core/url.js';
+import { everyByte } from '../test/helpers/covered.js';
 
 const SITES = [
   'example.com',
@@ -32,6 +33,7 @@ for (const site of SITES) {
     const story = await tell(trace);
     const response = story.steps.find((s) => s.id === 'response')?.data;
     if (response?.status !== 200) throw new Error(`answered ${response?.status ?? 'nothing'}`);
+    everyByte(story); // a recording with a byte nobody can explain does not go on the front page
     const json = `${JSON.stringify(encode(trace))}\n`;
     writeFileSync(file(id), json);
     console.log(`${id}: ${trace.tcp.remote.address}, ${story.total.toFixed(1)} ms, sha256 ${createHash('sha256').update(json).digest('hex')}`);
