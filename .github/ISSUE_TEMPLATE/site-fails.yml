@@ -1,0 +1,15 @@
+name: A site does not load
+description: The command stopped somewhere it should not have.
+labels: [bug]
+body:
+  - type: input
+    id: address
+    attributes: { label: Which address? }
+    validations: { required: true }
+  - type: textarea
+    id: output
+    attributes: { label: What did it print?, render: text }
+    validations: { required: true }
+  - type: input
+    id: node
+    attributes: { label: Output of node --version, placeholder: v24.0.0 }
