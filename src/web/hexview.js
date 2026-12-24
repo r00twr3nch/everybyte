@@ -38,7 +38,7 @@ export function hexView(packet, { words, step, large = false }) {
     }, label)));
   const el = h('section', { class: `hex${large ? ' large' : ''}` },
     h('header', { class: 'hex-head' },
-      h('h3', {}, packet.label),
+      h('h2', {}, packet.label),
       h('span', { class: `origin ${packet.origin}`, title: packet.origin === 'recorded' ? ui.recordedNote : ui.rebuiltNote }, packet.origin === 'recorded' ? ui.recordedBytes : ui.rebuiltBytes),
       tabs),
     h('div', { class: 'hex-body' }, h('div', { class: 'grid-wrap' }, grid, foot), inspector));
@@ -79,7 +79,7 @@ export function hexView(packet, { words, step, large = false }) {
     inspector.style.setProperty('--wire', `var(--c${selected % 8})`);
     inspector.replaceChildren(
       ...(path.length ? [h('p', { class: 'path' }, path.join(' › '))] : []),
-      h('h4', {}, f.name),
+      h('h3', {}, f.name),
       ...(f.value ? [h('p', { class: 'value' }, f.value.length > 140 ? `${f.value.slice(0, 140)}…` : f.value)] : []),
       ...(notes[f.key] ? [h('p', { class: 'note' }, notes[f.key])] : []),
       h('p', { class: 'range' }, size === 1 ? `byte ${f.start}` : `byte ${f.start}–${f.end - 1}`),

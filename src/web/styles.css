@@ -24,7 +24,7 @@ code, pre, .grid, .off, .value, .part-text, .field input, .secret code, .tree, .
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
-h1, h2, h3, h4 { line-height: 1.08; text-wrap: balance; }
+h1, h2, h3 { line-height: 1.08; text-wrap: balance; }
 ol, ul { list-style: none; padding: 0; }
 :focus-visible { outline: 3px solid var(--c5); outline-offset: 3px; border-radius: 4px; }
 h1:focus-visible { outline: none; }
@@ -83,11 +83,11 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; strok
 .when { color: var(--soft); font-size: 15px; font-weight: 550; display: flex; gap: 10px; align-items: baseline; } .layer { display: none; background: var(--wire); color: var(--on); border-radius: 6px; padding: 1px 9px; font-weight: 700; }
 .stage h1 { font-size: clamp(32px, 4.600vw, 60px); font-weight: 880; letter-spacing: -.038em; margin: 6px 0 18px; overflow-wrap: anywhere; }
 .say { max-width: 64ch; display: grid; gap: 10px; margin-bottom: 30px; font-size: 18px; }
-.stage h2 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+.takeaway h2 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
 
 .hex { container: hex / inline-size; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; margin-top: 16px; }
 .hex-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 12px 16px; border-bottom: 1.5px solid var(--line); }
-.hex-head h3 { font-size: 16px; font-weight: 750; }
+.hex-head h2 { font-size: 16px; font-weight: 750; letter-spacing: 0; }
 .origin { font-size: 14px; color: var(--soft); cursor: help; text-decoration: underline dotted; text-underline-offset: 4px; }
 .origin.recorded::before, .origin.rebuilt::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: var(--c1); } .origin.rebuilt::before { background: none; box-shadow: inset 0 0 0 2px var(--c7); }
 .toggle { display: inline-flex; background: var(--wash); border-radius: 9px; padding: 3px; margin-left: auto; } .toggle.wide { margin: 0; flex-wrap: wrap; }
@@ -96,14 +96,14 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; strok
 .grid-wrap { padding: 14px 8px 14px 16px; min-width: 0; border-right: 1.5px solid var(--line); } .grid { font-size: 14.500px; line-height: 1; font-weight: 500; touch-action: manipulation; }
 .row { display: flex; align-items: center; animation: arrive .22s backwards; } .row:nth-child(2) { animation-delay: .03s; } .row:nth-child(3) { animation-delay: .06s; } .row:nth-child(4) { animation-delay: .09s; } .row:nth-child(n+5) { animation-delay: .12s; }
 @keyframes arrive { from { opacity: 0; } }
-.off { color: var(--soft); opacity: .7; width: 3.400em; font-size: 12px; }
+.off { color: var(--soft); width: 3.400em; font-size: 12px; }
 .bytes { display: flex; min-width: 30.4em; } .large .bytes { min-width: 0; } .b { width: 1.900em; text-align: center; padding: 6px 0 9px; position: relative; cursor: default; }
 .b::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 4px; background: var(--wire); } .b.s::after { left: 3px; border-radius: 2px 0 0 2px; } .b.e::after { right: 3px; border-radius: 0 2px 2px 0; } .b.s.e::after { border-radius: 2px; }
 .b.on { background: linear-gradient(var(--wire), var(--wire)) no-repeat 0 2px / 100% calc(100% - 4px); color: var(--on); font-weight: 700; } .b.on::after { height: 0; }
 .chars { margin-left: 14px; color: var(--soft); display: flex; font-size: 13px; } .a { width: .640em; text-align: center; } .a.on { color: var(--ink); background: var(--wash); font-weight: 700; }
 .hex-foot button { margin: 8px 0 0 -9px; }
 .inspector { padding: 16px 18px 18px; position: sticky; top: 0; align-self: start; min-height: 190px; }
-.inspector h4 { font-size: 20px; font-weight: 780; letter-spacing: -.015em; display: flex; gap: 10px; } .inspector h4::before { content: ""; flex: none; width: 8px; border-radius: 2px; background: var(--wire); }
+.inspector h3 { font-size: 20px; font-weight: 780; letter-spacing: -.015em; display: flex; gap: 10px; } .inspector h3::before { content: ""; flex: none; width: 8px; border-radius: 2px; background: var(--wire); }
 .path { font-size: 13px; color: var(--soft); margin-bottom: 6px; line-height: 1.35; } .value { font-size: 15px; margin-top: 8px; overflow-wrap: anywhere; line-height: 1.4; white-space: pre-wrap; } .note { margin-top: 10px; font-size: 15px; line-height: 1.45; } .range { margin-top: 10px; font-size: 13px; color: var(--soft); }
 .hex.large .grid { font-size: min(42px, calc((100cqi - 334px) / 15.4)); } .hex.large .off, .hex.large .chars { display: none; } .hex.large .b::after { height: 6px; }
 .sealed .b { color: var(--soft); }

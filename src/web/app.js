@@ -43,7 +43,7 @@ function find(input) {
 function addressForm(big, chips = null) {
   const input = h('input', { type: 'text', inputmode: 'url', name: 'address', value: typed || open?.story.target.host || recordings[0]?.host || 'example.com', 'aria-label': words.ui.address, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
   const error = h('p', { class: 'error', role: 'alert' });
-  const key = h('button', { type: 'submit', class: big ? 'keycap' : 'go', 'aria-label': words.ui.go }, big ? h('span', {}, words.ui.enter) : null, h('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, h('path', { d: 'M19 5v6a3 3 0 0 1-3 3H6m4-4-4 4 4 4' })));
+  const key = h('button', { type: 'submit', class: big ? 'keycap' : 'go', 'aria-label': big ? `${words.ui.enter}, ${words.ui.go}` : words.ui.go }, big ? h('span', {}, words.ui.enter) : null, h('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, h('path', { d: 'M19 5v6a3 3 0 0 1-3 3H6m4-4-4 4 4 4' })));
   const form = h('form', { class: big ? 'launch' : 'launch small', onsubmit: async (e) => {
     e.preventDefault();
     typed = input.value;
@@ -64,7 +64,7 @@ function drawTop() {
     h('a', { class: 'brand', href: '#/' }, 'everybyte'),
     open ? addressForm(false) : h('span', {}),
     h('nav', {},
-      ...Object.values(LANGUAGES).map((l) => h('button', { type: 'button', class: 'quiet', lang: l.code, 'aria-pressed': String(l === words), 'aria-label': `${words.ui.language}: ${l.name}`, onclick: () => { words = l; store.set('lang', l.code); draw(); } }, l.code.toUpperCase())),
+      ...Object.values(LANGUAGES).map((l) => h('button', { type: 'button', class: 'quiet', lang: l.code, 'aria-pressed': String(l === words), 'aria-label': `${l.code.toUpperCase()}, ${l.name}`, onclick: () => { words = l; store.set('lang', l.code); draw(); } }, l.code.toUpperCase())),
       h('button', { type: 'button', class: 'quiet round', 'aria-label': words.ui.theme, onclick: () => {
         const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.dataset.theme = dark ? 'light' : 'dark'; store.set('theme', dark ? 'light' : 'dark');
@@ -75,7 +75,7 @@ function drawTop() {
 
 const commandLine = (text) => {
   const button = h('button', { type: 'button', class: 'quiet', onclick: async () => { try { await navigator.clipboard.writeText(text); button.textContent = words.ui.copied; setTimeout(() => { button.textContent = words.ui.copy; }, 1600); } catch { /* the text is selectable */ } } }, words.ui.copy);
-  return h('div', { class: 'command' }, h('code', {}, text), button);
+  return h('div', { class: 'command' }, h('code', { tabindex: 0 }, text), button);
 };
 
 function drawHome() {
