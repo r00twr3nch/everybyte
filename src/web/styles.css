@@ -85,7 +85,7 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; strok
 .say { max-width: 64ch; display: grid; gap: 10px; margin-bottom: 30px; font-size: 18px; }
 .stage h2 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
 
-.hex { background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; margin-top: 16px; }
+.hex { container: hex / inline-size; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; margin-top: 16px; }
 .hex-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 12px 16px; border-bottom: 1.5px solid var(--line); }
 .hex-head h3 { font-size: 16px; font-weight: 750; }
 .origin { font-size: 14px; color: var(--soft); cursor: help; text-decoration: underline dotted; text-underline-offset: 4px; }
@@ -105,8 +105,17 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; strok
 .inspector { padding: 16px 18px 18px; position: sticky; top: 0; align-self: start; min-height: 190px; }
 .inspector h4 { font-size: 20px; font-weight: 780; letter-spacing: -.015em; display: flex; gap: 10px; } .inspector h4::before { content: ""; flex: none; width: 8px; border-radius: 2px; background: var(--wire); }
 .path { font-size: 13px; color: var(--soft); margin-bottom: 6px; line-height: 1.35; } .value { font-size: 15px; margin-top: 8px; overflow-wrap: anywhere; line-height: 1.4; white-space: pre-wrap; } .note { margin-top: 10px; font-size: 15px; line-height: 1.45; } .range { margin-top: 10px; font-size: 13px; color: var(--soft); }
-.hex.large .grid { font-size: clamp(22px, 3.700vw, 42px); } .hex.large .off, .hex.large .chars { display: none; } .hex.large .b::after { height: 6px; }
+.hex.large .grid { font-size: min(42px, calc((100cqi - 334px) / 15.4)); } .hex.large .off, .hex.large .chars { display: none; } .hex.large .b::after { height: 6px; }
 .sealed .b { color: var(--soft); }
+/* What fits depends on the panel, not on the window. */
+@container hex (max-width: 960px) { .chars { display: none; } }
+@container hex (max-width: 800px) {
+  .hex-body { grid-template-columns: minmax(0, 1fr); } .grid-wrap { border-right: 0; } .chars { display: flex; }
+  .inspector { order: -1; border-bottom: 1.5px solid var(--line); background: var(--panel); min-height: 156px; z-index: 1; border-radius: 0; }
+  .hex.large .grid { font-size: min(42px, calc((100cqi - 36px) / 15.4)); }
+}
+@container hex (max-width: 670px) { .chars { display: none; } }
+@container hex (max-width: 530px) { .off { display: none; } .grid-wrap { padding: 12px 10px; } .grid { font-size: calc((100cqi - 23px) / 27.9); } .b { width: 1.740em; } .bytes { min-width: 0; } .hex.large .b { width: 1.900em; } }
 
 .address-parts { display: flex; flex-wrap: wrap; row-gap: 20px; padding-top: 8px; } .part { display: grid; justify-items: start; } .part-text { font-size: clamp(22px, 4.200vw, 48px); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; padding-bottom: 8px; border-bottom: 8px solid var(--wire, transparent); } .part.implied .part-text { color: var(--soft); }
 .part.plain .part-text { color: var(--soft); border-color: transparent; } .part-to { font-weight: 700; margin-top: 8px; } .part:not(.plain) + .part:not(.plain) .part-text { margin-left: 4px; }
@@ -136,9 +145,8 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; strok
 .span { container-type: inline-size; } @container (max-width: 96px) { .span small { display: none; } } @container (max-width: 30px) { .span b { display: none; } }
 .tick { position: absolute; width: 2px; background: var(--ink); opacity: .55; } .tick.out { bottom: calc(100% - 16px); } .tick.in { top: 36px; } .needle { position: absolute; top: 6px; height: 34px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--panel); transition: left .5s cubic-bezier(.3, .8, .3, 1); }
 
-@media (max-width: 1080px) { .chain li::after { display: none; } .playing { grid-template-columns: minmax(0, 1fr); } .rail { display: none; } .layer { display: inline; } .stage { max-width: none; } .hex-body { grid-template-columns: minmax(0, 1fr) 260px; } }
+@media (max-width: 1080px) { .chain li::after { display: none; } .playing { grid-template-columns: minmax(0, 1fr); } .rail { display: none; } .layer { display: inline; } .stage { max-width: none; } }
 @media (max-width: 820px) {
-  .hex-body { grid-template-columns: minmax(0, 1fr); } .grid-wrap { border-right: 0; } .inspector { order: -1; border-bottom: 1.5px solid var(--line); background: var(--panel); min-height: 156px; z-index: 1; border-radius: 0; } .chars { display: none; }
   .sprout, .experiment { grid-template-columns: minmax(0, 1fr); } .source { height: 180px; } .tree { height: 300px; }
 }
 @media (max-width: 620px) {
@@ -147,8 +155,7 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; strok
   .launch:not(.small) { gap: 14px 10px; } .launch:not(.small) .field { grid-column: 1 / -1; } .launch:not(.small) .field input { height: 64px; padding: 0 16px; } .keycap { grid-column: 2; grid-row: 2; height: 66px; padding: 0 20px; gap: 16px; font-size: 19px; }
   .sites { grid-row: 2; }
   .loom { padding-top: 34px; } .ends { grid-template-columns: 1fr; gap: 0; } .ends li { padding: 0; min-height: 40px; display: flex; gap: 12px; align-items: center; } .ends b { font-size: 19px; } .ends span { min-height: 0; } .wire { stroke-width: 7; }
-  .off { display: none; } .grid { font-size: 11.500px; } .grid-wrap { padding: 12px 10px; } .b { width: 1.740em; } .hex.large .b { width: 1.900em; } .hex.large .grid { font-size: 21px; }
-  .dock { grid-template-columns: auto 1fr; padding: 8px 14px 12px; gap: 6px 10px; } .track { grid-column: 1 / -1; grid-row: 1; height: 60px; } .bytes { min-width: 0; } .move.next { justify-self: end; }
+  .dock { grid-template-columns: auto 1fr; padding: 8px 14px 12px; gap: 6px 10px; } .track { grid-column: 1 / -1; grid-row: 1; height: 60px; } .move.next { justify-self: end; }
   .family { grid-template-columns: 1fr; } .say { font-size: 17px; } .toggle { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
