@@ -60,6 +60,7 @@ export async function connect({ host, send, receive, now = () => performance.now
   const [group, theirs] = serverHello.shares?.[0] ?? [];
   const mine = shares.find((s) => s.group === group);
   if (!suite || !mine) throw new TlsError('the server chose something that was never offered', { alert: 47 });
+  if (reader.left) throw new TlsError('the server went on in the clear after its ServerHello', { alert: 10 });
   transcript = concat(transcript, serverHello.bytes);
 
   const shared = await agree(mine, theirs);
@@ -67,7 +68,7 @@ export async function connect({ host, send, receive, now = () => performance.now
   const handshake = await keys.handshakeSecrets(await digest(suite.hash, transcript));
   const [seal, open] = [await RecordCipher.create(suite, handshake.client), await RecordCipher.create(suite, handshake.server)];
 
-  let pending = first.subarray(reader.at);
+  let pending = new Uint8Array(0);
   let encryptedExtensions, certificate, request, done = false;
   while (!done) {
     if (!whole(pending)) {

@@ -4,18 +4,18 @@ import tls from 'node:tls';
 import net from 'node:net';
 import { X509Certificate } from 'node:crypto';
 import { connect, replay } from '../src/core/client.js';
-import { parseRecord } from '../src/core/tls.js';
+import { parseMessages, parseRecord } from '../src/core/tls.js';
 import { parseCertificate, covers } from '../src/core/x509.js';
-import { verifySignature } from '../src/core/keys.js';
-import { leaves, text, utf8, hex } from '../src/core/bytes.js';
+import { RecordCipher, SUITES, verifySignature } from '../src/core/keys.js';
+import { concat, leaves, text, utf8, hex } from '../src/core/bytes.js';
 import { recordStream } from '../src/node/socket.js';
 import { chain } from './helpers/ca.js';
 
 /**
  * Talk to Node's own TLS server, which is OpenSSL: if we got anything wrong, it hangs up.
- * @param {{ type?: string, ciphers?: string, curve?: string, max?: tls.SecureVersion, min?: tls.SecureVersion }} [options]
+ * @param {{ type?: string, ciphers?: string, curve?: string, max?: tls.SecureVersion, min?: tls.SecureVersion, repack?: number }} [options]
  */
-async function session({ type = 'ec', ciphers, curve, max = 'TLSv1.3', min = 'TLSv1.2' } = {}) {
+async function session({ type = 'ec', ciphers, curve, max = 'TLSv1.3', min = 'TLSv1.2', repack } = {}) {
   const pki = chain(type, ['localhost']);
   const keylog = [];
   const server = tls.createServer({ cert: pki.pem, key: pki.key, ciphers, ecdhCurve: curve ?? 'auto', maxVersion: max, minVersion: min, ALPNProtocols: ['http/1.1'] }, (s) => {
@@ -28,6 +28,7 @@ async function session({ type = 'ec', ciphers, curve, max = 'TLSv1.3', min = 'TL
   const socket = net.connect(/** @type {any} */ (server.address()).port, '127.0.0.1');
   await new Promise((r) => socket.once('connect', r));
   const stream = recordStream(socket);
+  if (repack) stream.receive = repacked(stream.receive, keylog, repack);
   try {
     const c = await connect({ host: 'localhost', ...stream });
     await c.write(utf8('hello'));
@@ -35,6 +36,28 @@ async function session({ type = 'ec', ciphers, curve, max = 'TLSv1.3', min = 'TL
     for (let part; (part = await c.read());) answer += text(part);
     return { ...c, answer, keylog, pki };
   } finally { socket.destroy(); server.close(); }
+}
+
+/**
+ * OpenSSL gives every handshake message a record of its own. Google and
+ * Cloudflare put several in one, and a long chain can be cut anywhere. This
+ * stands in between with the server's own keys and packs them again.
+ */
+function repacked(receive, keylog, size) {
+  const queue = [];
+  let done = false;
+  return async () => {
+    if (queue.length) return queue.shift();
+    const bytes = await receive();
+    if (done || bytes[0] !== 23) return bytes;
+    done = true;
+    const secret = Uint8Array.from(Buffer.from(keylog.find((l) => l.startsWith('SERVER_HANDSHAKE_TRAFFIC_SECRET')).split(' ')[2], 'hex'));
+    const [open, seal] = [await RecordCipher.create(SUITES[0x1301], secret), await RecordCipher.create(SUITES[0x1301], secret)];
+    let flight = (await open.open(bytes)).content;
+    while (parseMessages(flight).messages.at(-1).type !== 20) flight = concat(flight, (await open.open(await receive())).content);
+    for (let at = 0; at < flight.length; at += size) queue.push(await seal.seal(22, flight.slice(at, at + size)));
+    return queue.shift();
+  };
 }
 
 for (const [label, options, suite, group] of /** @type {[string, any, string, string][]} */ ([
@@ -66,6 +89,18 @@ test('a recorded session decrypts again from its records and secrets', async () 
   await assert.rejects(replay(tampered, { suite: s.suite.id, secrets: s.secrets }), /does not match/);
 });
 
+for (const [label, repack] of /** @type {[string, number][]} */ ([['all in one record', 16000], ['cut into pieces of 100 bytes', 100]])) {
+  test(`reads a handshake that arrives ${label}`, async () => {
+    const s = await session({ type: 'rsa', ciphers: 'TLS_AES_128_GCM_SHA256', repack });
+    assert.equal(s.answer, 'you said hello');
+    const played = await replay(s.records, { suite: s.suite.id, secrets: s.secrets });
+    const flight = played.filter((r) => r.dir === 'in' && r.epoch === 'handshake');
+    const size = flight.reduce((n, r) => n + r.content.length, 0);
+    assert.equal(flight.length, Math.ceil(size / repack));
+    assert.deepEqual(flight.flatMap((r) => r.messages.map((m) => m.name)), ['EncryptedExtensions', 'Certificate', 'CertificateVerify', 'Finished']);
+  });
+}
+
 test('every byte of every record is accounted for', async () => {
   const s = await session({ type: 'rsa' });
   const played = await replay(s.records, { suite: s.suite.id, secrets: s.secrets });
@@ -75,7 +110,6 @@ test('every byte of every record is accounted for', async () => {
     assert.equal(at, length, what);
   };
   for (const r of s.records) covered(parseRecord(r.bytes).fields, r.bytes.length, `record ${r.bytes[0]}`);
-  const { parseMessages } = await import('../src/core/tls.js');
   for (const r of played) for (const m of r.messages ?? []) covered(parseMessages(m.bytes).fields, m.bytes.length, m.name);
 });
 
