@@ -10,8 +10,11 @@ export const OIDS = {
 };
 const SAN = '2.5.29.17';
 
-/** Open one tag-length-value and hand its contents to `fn`. */
-function open(/** @type {Reader} */ r, fn, expected) {
+/**
+ * Open one tag-length-value and hand its contents to `fn`.
+ * @param {Reader} r @param {(info: any) => any} fn @param {number} [expected]
+ */
+function open(r, fn, expected) {
   r.need(2);
   const start = r.at;
   const tag = r.bytes[r.at++];

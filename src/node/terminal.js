@@ -2,6 +2,7 @@ import { hex, leaves } from '../core/bytes.js';
 import { LAYERS } from '../core/story.js';
 
 /** The colours of a ribbon cable, in the order they come. The web page uses the same ones. */
+/** @type {[number, number, number][]} */
 export const RIBBON = [[156, 98, 62], [226, 62, 48], [240, 131, 43], [240, 200, 40], [60, 160, 85], [50, 120, 200], [135, 90, 175], [142, 148, 153]];
 
 /** @param {boolean} on */
@@ -35,7 +36,7 @@ export function dump(packet, c, { limit = 96, indent = '' } = {}) {
 
 /**
  * The same story the web page tells, for people who live in a terminal.
- * @param {Awaited<ReturnType<import('../core/story.js').tell>>} story
+ * @param {Awaited<ReturnType<typeof import('../core/story.js').tell>>} story
  * @param {any} words one of the files in src/web/content
  */
 export function render(story, words, { color = true, width = 80, showBytes = false } = {}) {

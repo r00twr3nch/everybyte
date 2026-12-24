@@ -24,8 +24,8 @@ export async function hmac(hash, key, data) {
 /** HKDF-Expand-Label: every secret in TLS 1.3 is grown from another one with a name attached. */
 export async function expandLabel(hash, secret, label, context, length) {
   const info = concat(u16(length), vec8(utf8(`tls13 ${label}`)), vec8(context));
-  let block = NOTHING;
-  let out = NOTHING;
+  /** @type {Uint8Array} */ let block = NOTHING;
+  /** @type {Uint8Array} */ let out = NOTHING;
   for (let i = 1; out.length < length; i++) {
     block = await hmac(hash, secret, concat(block, info, [i]));
     out = concat(out, block);

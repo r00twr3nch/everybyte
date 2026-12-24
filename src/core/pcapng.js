@@ -30,7 +30,7 @@ export function toPcapng(trace) {
     if (a.address.includes(':') === b.address.includes(':')) out.push(packet(trace.marks.dns[0], buildUdp({ from: a, to: b, payload: trace.dns.query })), packet(trace.marks.dns[1], buildUdp({ from: b, to: a, payload: trace.dns.answer })));
   }
   const seq = { out: 1000, in: 5000 };
-  const send = (t, dir, flags, payload = new Uint8Array(0)) => {
+  const send = (t, dir, flags, /** @type {Uint8Array} */ payload = new Uint8Array(0)) => {
     const other = dir === 'out' ? 'in' : 'out';
     out.push(packet(t, buildTcp({ from: dir === 'out' ? local : remote, to: dir === 'out' ? remote : local, seq: seq[dir], ack: flags & FLAGS.ACK ? seq[other] : 0, flags, payload })));
     seq[dir] += payload.length + (flags & (FLAGS.SYN | FLAGS.FIN) ? 1 : 0);

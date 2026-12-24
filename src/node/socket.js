@@ -7,12 +7,13 @@ import { TlsError } from '../core/client.js';
  * @param {import('node:net').Socket} socket
  */
 export function recordStream(socket) {
+  /** @type {Uint8Array} */
   let buffer = new Uint8Array(0);
   /** @type {Error | null} */
   let failure = null;
   let wake = () => {};
   const fail = (e) => { failure ??= e; wake(); };
-  socket.on('data', (chunk) => { buffer = concat(buffer, chunk); wake(); });
+  socket.on('data', (/** @type {Buffer} */ chunk) => { buffer = concat(buffer, chunk); wake(); });
   socket.on('error', (e) => fail(e));
   socket.on('close', () => fail(new TlsError('the server closed the connection without a word')));
   return {

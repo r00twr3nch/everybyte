@@ -74,7 +74,7 @@ test('refuses certificates nobody vouched for, expired ones, and other people’
     const server = https.createServer({ cert: pki.pem, key: pki.key }, page(false));
     const port = await listen(server);
     const options = { servers: dns.servers, extraRoots: trust === 'root' ? [pki.root.der] : [] };
-    await assert.rejects(capture(`https://page.test:${port}/`, options), (e) => e.layer === 'tls' && why.test(e.message));
+    await assert.rejects(capture(`https://page.test:${port}/`, options), (/** @type {any} */ e) => e.layer === 'tls' && why.test(e.message));
     const anyway = await capture(`https://page.test:${port}/`, { ...options, insecure: true });
     assert.equal(anyway.tls.trust.ok, false);
     assert.equal((await readAnswer(anyway)).html, PAGE);
@@ -95,7 +95,7 @@ test('captures plain http, with nothing to decrypt', async () => {
 
 test('names the layer that failed', async () => {
   const server = http.createServer(); const port = await listen(server); server.close();
-  await assert.rejects(capture(`http://127.0.0.1:${port}/`), (e) => e.layer === 'tcp');
+  await assert.rejects(capture(`http://127.0.0.1:${port}/`), (/** @type {any} */ e) => e.layer === 'tcp');
 });
 
 test('rebuilt TCP headers have checksums that add up', () => {

@@ -11,7 +11,10 @@ import { leaves, text, utf8, hex } from '../src/core/bytes.js';
 import { recordStream } from '../src/node/socket.js';
 import { chain } from './helpers/ca.js';
 
-/** Talk to Node's own TLS server, which is OpenSSL: if we got anything wrong, it hangs up. */
+/**
+ * Talk to Node's own TLS server, which is OpenSSL: if we got anything wrong, it hangs up.
+ * @param {{ type?: string, ciphers?: string, curve?: string, max?: tls.SecureVersion, min?: tls.SecureVersion }} [options]
+ */
 async function session({ type = 'ec', ciphers, curve, max = 'TLSv1.3', min = 'TLSv1.2' } = {}) {
   const pki = chain(type, ['localhost']);
   const keylog = [];
@@ -21,7 +24,7 @@ async function session({ type = 'ec', ciphers, curve, max = 'TLSv1.3', min = 'TL
   });
   server.on('keylog', (l) => keylog.push(l.toString().trim()));
   server.on('tlsClientError', () => {});
-  await new Promise((r) => server.listen(0, '127.0.0.1', () => r()));
+  await new Promise((r) => server.listen(0, '127.0.0.1', () => r(null)));
   const socket = net.connect(/** @type {any} */ (server.address()).port, '127.0.0.1');
   await new Promise((r) => socket.once('connect', r));
   const stream = recordStream(socket);

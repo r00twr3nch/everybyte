@@ -54,7 +54,7 @@ export const buildUdp = ({ from, to, payload }) => wrap(from.address, to.address
 /** @param {Uint8Array} bytes */
 export function parsePacket(bytes) {
   const r = new Reader(bytes);
-  const out = { version: bytes[0] >> 4, source: '', destination: '', protocol: 0, flags: /** @type {string[]} */ ([]), seq: 0, ack: 0, sport: 0, dport: 0, payload: new Uint8Array(0) };
+  const out = { version: bytes[0] >> 4, source: '', destination: '', protocol: 0, flags: /** @type {string[]} */ ([]), seq: 0, ack: 0, sport: 0, dport: 0, payload: /** @type {Uint8Array} */ (new Uint8Array(0)) };
   const dots = (b) => b.join('.');
   r.group('ip.header', out.version === 6 ? 'IPv6 header' : 'IPv4 header', () => {
     if (out.version === 6) {

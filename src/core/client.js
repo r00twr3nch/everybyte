@@ -4,6 +4,7 @@ import { ALERTS, GROUPS, buildClientHello, buildEmptyCertificate, buildFinished,
 
 const { subtle } = crypto;
 export class TlsError extends Error {
+  /** @param {string} message @param {{ alert?: number, layer?: string }} [info] */
   constructor(message, { alert, layer = 'tls' } = {}) { super(message); this.name = 'TlsError'; this.alert = alert; this.layer = layer; }
 }
 

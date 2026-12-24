@@ -6,5 +6,5 @@
     "noImplicitAny": false, "strictNullChecks": false, "useUnknownInCatchVariables": false,
     "skipLibCheck": true
   },
-  "include": ["bin", "src", "test"]
+  "include": ["bin", "src", "test", "scripts"]
 }
