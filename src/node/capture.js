@@ -10,8 +10,8 @@ import { judge } from './trust.js';
 /** @typedef {'dns' | 'tcp' | 'tls' | 'http'} Layer */
 
 export class CaptureError extends Error {
-  /** @param {Layer} layer @param {Partial<import('../core/trace.js').Trace>} trace */
-  constructor(message, layer, trace) { super(message); this.name = 'CaptureError'; this.layer = layer; this.trace = trace; }
+  /** @param {Layer} layer @param {Partial<import('../core/trace.js').Trace>} trace @param {unknown} [cause] */
+  constructor(message, layer, trace, cause) { super(message, { cause }); this.name = 'CaptureError'; this.layer = layer; this.trace = trace; }
 }
 
 /** What the operating system means when a connection fails. */
@@ -105,7 +105,7 @@ export async function capture(input, { insecure = false, maxBody = 65536, timeou
     trace.marks.http = [asked, now()];
     return trace;
   } catch (e) {
-    throw new CaptureError(PLAIN[e.code]?.(port) ?? e.message, e.layer ?? layer, trace);
+    throw new CaptureError(PLAIN[e.code]?.(port) ?? e.message, e.layer ?? layer, trace, e);
   } finally {
     clearTimeout(deadline);
     socket?.destroy();
