@@ -65,3 +65,20 @@ test('finds the files a page still has to fetch', () => {
   const { root } = parseHtml('<link rel=stylesheet href=/a.css><script src=/b.js></script><img src=c.png><img src=c.png><img src="data:x">');
   assert.deepEqual(resources(root).map((r) => r.url), ['/a.css', '/b.js', 'c.png']);
 });
+
+test('a table column is as wide as its widest cell, in every row', () => {
+  const { root } = parseHtml('<body style="margin:0"><table><tr><td style="padding:0">1.</td><td style="padding:0">short</td></tr><tr><td style="padding:0">10.</td><td style="padding:0">much longer</td></tr><tr><td colspan="2" style="padding:0">x</td></tr></table>');
+  const { paints, boxes } = layout(root, { width: 800, height: 100, measure: (t) => t.length * 10 });
+  const at = (t) => paints.find((p) => p.text === t).x;
+  assert.equal(at('short'), 30);
+  assert.equal(at('much'), 30);
+  assert.equal(boxes.find((b) => b.node.tag === 'table').w, 30 + 110, 'and the table no wider than it has to be');
+});
+
+test('a table that is too narrow keeps its longest words whole', () => {
+  const { root } = parseHtml('<body style="margin:0"><table width="100"><tr><td style="padding:0">ab</td><td style="padding:0">some words that wrap</td></tr></table>');
+  const { boxes } = layout(root, { width: 800, height: 100, measure: (t) => t.length * 10 });
+  const width = (text) => boxes.find((b) => b.node.tag === 'td' && b.node.children[0].text === text).w;
+  assert.equal(width('ab'), 20);
+  assert.equal(width('some words that wrap'), 80);
+});

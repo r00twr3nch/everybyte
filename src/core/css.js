@@ -9,7 +9,7 @@ body{margin:8px} p,ul,ol,dl,blockquote,pre,figure{margin:1em 0} ul,ol{padding-le
 h1{font-size:2em;margin:.67em 0;font-weight:bold} h2{font-size:1.5em;margin:.83em 0;font-weight:bold} h3{font-size:1.17em;margin:1em 0;font-weight:bold}
 h4{margin:1.33em 0;font-weight:bold} h5{font-size:.83em;margin:1.67em 0;font-weight:bold} h6{font-size:.67em;margin:2.33em 0;font-weight:bold}
 b,strong,th{font-weight:bold} i,em,cite,address{font-style:italic} small{font-size:.83em} code,pre,tt,kbd,samp{font-family:monospace} pre{white-space:pre}
-a:link{color:#0000ee;text-decoration:underline} center{text-align:center} hr{margin:8px 0;border-top:1px solid #808080} td,th{padding:1px}`;
+a:link{color:#0000ee;text-decoration:underline} center{text-align:center} hr{margin:8px 0;border-top:1px solid #808080} td,th{padding:1px} table{text-align:left}`;
 
 const INHERITED = ['color', 'font-size', 'font-weight', 'font-style', 'font-family', 'line-height', 'text-align', 'white-space', 'visibility', 'text-transform'];
 

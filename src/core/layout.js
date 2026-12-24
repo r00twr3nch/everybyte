@@ -7,6 +7,9 @@ import { walk } from './html.js';
 
 const font = (s) => `${/italic/.test(s['font-style'] ?? '') ? 'italic ' : ''}${/bold|[6-9]00/.test(s['font-weight'] ?? '') ? 'bold ' : ''}${parseFloat(s['font-size'])}px ${/mono|courier|consol/i.test(s['font-family'] ?? '') ? 'monospace' : /(^|[^-])\bserif|times|georgia/i.test(s['font-family'] ?? 'serif') ? 'serif' : 'sans-serif'}`;
 
+/** Remember the answer for every node, tables inside tables would ask again and again. */
+const once = (fn) => { const seen = new Map(); return (node) => { if (!seen.has(node)) seen.set(node, fn(node)); return seen.get(node); }; };
+
 /**
  * Work out where everything goes. Blocks stack, words flow and wrap. There is
  * no flexbox, no grid and no floats, which makes this about as clever as a
@@ -87,18 +90,19 @@ export function layout(root, { width, height, measure }) {
   }
 
   /** @returns {number} the y just below this block, and its bottom margin in `after` */
-  function block(node, x, y, w, alpha, depth, after = { margin: 0 }) {
+  function block(node, x, y, w, alpha, depth, after = { margin: 0 }, cell = false) {
     const s = styles.get(node);
     const [mt, mb] = [px(s, 'margin-top', w) ?? 0, px(s, 'margin-bottom', w) ?? 0];
     const [pt, pr, pb, pl] = ['top', 'right', 'bottom', 'left'].map((side) => px(s, `padding-${side}`, w) ?? 0);
     let [ml, mr] = [px(s, 'margin-left', w), px(s, 'margin-right', w)];
-    let own = px(s, 'width', w);
-    if (own !== null && s['box-sizing'] !== 'border-box') own += pl + pr;
+    let own = cell ? w : px(s, 'width', w);
+    if (own === null && node.tag === 'table') own = Math.min(w, columns(node).max + pl + pr);
+    else if (own !== null && !cell && s['box-sizing'] !== 'border-box') own += pl + pr;
     const max = px(s, 'max-width', w);
     let bw = own ?? w - (ml ?? 0) - (mr ?? 0);
     if (max !== null) bw = Math.min(bw, max + (s['box-sizing'] === 'border-box' ? 0 : pl + pr));
     bw = Math.max(0, Math.min(bw, w));
-    if (s['margin-left'] === 'auto' && s['margin-right'] === 'auto') ml = Math.max(0, (w - bw) / 2);
+    if ((s['margin-left'] === 'auto' && s['margin-right'] === 'auto') || (node.tag === 'table' && node.parent.tag === 'center')) ml = Math.max(0, (w - bw) / 2);
     else if (s['margin-left'] === 'auto') ml = Math.max(0, w - bw - (mr ?? 0));
     const top = y + Math.max(mt, after.margin);
     const left = x + (ml ?? 0);
@@ -131,15 +135,81 @@ export function layout(root, { width, height, measure }) {
     return top + h;
   }
 
-  /** Table rows: share the width by how much text each cell holds. */
+  /** What a box would like: `max` is its width if nothing wrapped, `min` its longest word. */
+  const natural = once((node) => {
+    const s = styles.get(node);
+    const pad = (px(s, 'padding-left', 0) ?? 0) + (px(s, 'padding-right', 0) ?? 0);
+    let min = 0, max = 0, line = 0, gap = 0;
+    const add = (w) => { min = Math.max(min, w); line += gap + w; gap = 0; };
+    const end = () => { max = Math.max(max, line); line = gap = 0; };
+    const visit = (n) => {
+      if (hidden(n)) return;
+      if (n.kind === 'text') {
+        const f = font(styles.get(n.parent));
+        for (const piece of n.text.split(/([ \t\r\n]+)/)) if (/^[ \t\r\n]/.test(piece)) gap = line && measure(' ', f); else if (piece) add(measure(piece, f));
+      } else if (n.tag === 'br') end();
+      else if (/^(img|input|button|textarea)$/.test(n.tag)) add(px(styles.get(n), 'width', 0) ?? (parseFloat(n.attrs.width) || (n.tag === 'img' ? 24 : 140)));
+      else if (isBlock(n)) { end(); const own = n.tag === 'table' ? columns(n) : natural(n); min = Math.max(min, own.min); max = Math.max(max, own.max); }
+      else n.children.forEach(visit);
+    };
+    node.children.forEach(visit);
+    end();
+    const fixed = /%$/.test(s.width ?? '') ? null : px(s, 'width', 0);
+    return { min: min + pad, max: Math.max(min, fixed ?? max) + pad };
+  });
+
+  /** Measure every cell of a table first, because one long word anywhere widens the whole column. */
+  const columns = once((table) => {
+    /** @type {Node[][]} */ const rows = [];
+    const collect = (n) => { for (const c of n.children) if (c.tag === 'tr') rows.push(cellsOf(c)); else if (/^(tbody|thead|tfoot)$/.test(c.tag)) collect(c); };
+    collect(table);
+    /** @type {{ min: number, max: number, percent: number, fixed: number }[]} */ const cols = [];
+    const sum = (key, from = 0, to = cols.length) => cols.slice(from, to).reduce((t, c) => t + c[key], 0);
+    for (const wide of [false, true]) for (const cells of rows) {
+      let at = 0;
+      for (const c of cells) {
+        const n = span(c);
+        while (cols.length < at + n) cols.push({ min: 0, max: 0, percent: 0, fixed: 0 });
+        if (n > 1 === wide) {
+          const own = natural(c), last = cols[at + n - 1], share = styles.get(c).width ?? '';
+          last.min += Math.max(0, own.min - sum('min', at, at + n));
+          last.max += Math.max(0, own.max - sum('max', at, at + n));
+          if (!wide && /%$/.test(share)) last.percent = Math.max(last.percent, parseFloat(share));
+          else if (!wide && parseFloat(share) > 0) last.fixed = 1;
+        }
+        at += n;
+      }
+    }
+    return { cols, min: sum('min'), max: sum('max') };
+  });
+  const cellsOf = (row) => row.children.filter((c) => /^(td|th)$/.test(c.tag) && !hidden(c));
+  const span = (cell) => Math.min(100, Math.max(1, parseInt(cell.attrs.colspan) || 1));
+
+  /** Share `w` between the columns: everyone gets their longest word, and the rest goes to whoever has most to say. */
+  function share({ cols }, w) {
+    const wants = cols.map((c) => Math.max(c.min, c.percent ? (w * c.percent) / 100 : c.max));
+    const [least, most] = [cols.reduce((t, c) => t + c.min, 0), wants.reduce((t, n) => t + n, 0)];
+    if (most <= w) {
+      const loose = cols.some((c) => !c.fixed) ? wants.map((n, i) => (cols[i].fixed ? 0 : n)) : wants;
+      const total = loose.reduce((t, n) => t + n, 0);
+      return wants.map((n, i) => n + (total ? (w - most) * (loose[i] / total) : 0));
+    }
+    const k = most > least ? Math.max(0, w - least) / (most - least) : 0;
+    return cols.map((c, i) => c.min + (wants[i] - c.min) * Math.min(1, k));
+  }
+
+  /** One table row, on the columns its table worked out. */
   function row(node, x, y, w, alpha, depth) {
-    const cells = node.children.filter((c) => c.kind === 'element' && !hidden(c));
-    if (!cells.length) return y;
-    const wants = cells.map((c) => { let n = 0; walk(c, (k) => { if (k.kind === 'text' && !hidden(k.parent)) n += k.text.trim().length; else if (k.tag === 'img' || k.tag === 'input') n += 4; }); const f = parseFloat(styles.get(c)['font-size']); return px(styles.get(c), 'width', w) ?? Math.max(4, n * f * 0.52 + 8); });
-    const total = wants.reduce((a, b) => a + b, 0);
-    const k = total > w ? w / total : 1;
-    let cx = x, bottom = y;
-    cells.forEach((c, i) => { const cw = i === cells.length - 1 ? x + w - cx : wants[i] * k; bottom = Math.max(bottom, block(c, cx, y, Math.max(8, cw), alpha, depth + 1)); cx += cw; });
+    let table = node.parent;
+    while (table && table.tag !== 'table') table = table.parent;
+    const cells = cellsOf(node);
+    const widths = table ? share(columns(table), w) : cells.map(() => w / cells.length);
+    let at = 0, cx = x, bottom = y;
+    for (const c of cells) {
+      const cw = widths.slice(at, at + span(c)).reduce((t, n) => t + n, 0);
+      bottom = Math.max(bottom, block(c, cx, y, Math.max(1, cw), alpha, depth + 1, { margin: 0 }, true));
+      at += span(c); cx += cw;
+    }
     return bottom;
   }
 
