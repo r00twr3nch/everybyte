@@ -2,17 +2,17 @@
 
 **Enter’a bas. Her byte’ı gör.**
 
-[![Oynatıcı: Enter’a basılıyor, şerit kablo katman katman yanıyor ve her adımın kaydedilmiş byte’ları açıklanıyor](docs/images/everybyte.gif)](https://r00twr3nch.github.io/everbyte/)
+[![Oynatıcı: Enter’a basılıyor, şerit kablo katman katman yanıyor ve her adımın kaydedilmiş byte’ları açıklanıyor](docs/images/everybyte.gif)](https://r00twr3nch.github.io/everybyte/)
 
 *Bir adres yazıp Enter’a bastıktan sonra ne olur?* Klasik mülakat sorusu. Cevap genelde bir şemadır. Buradaki ise bir kayıt.
 
 everybyte, sıfırdan yazılmış bir DNS, TLS 1.3 ve HTTP istemcisiyle gerçek bir sayfa yüklüyor, bütün byte’ları saklıyor ve yolculuğu adım adım geri oynatıyor: klavyenin Enter için gönderdiği sekiz byte’tan, sayfayı çizen küçük tarayıcı motoruna kadar. Hangi byte’ın üstüne gelirsen ne işe yaradığını söylüyor.
 
-**[Oynatıcıyı aç](https://r00twr3nch.github.io/everbyte/)** ya da istediğin siteyi kendi terminalinden yükle. Node 22 veya üstü yeterli, başka bir şey kurman gerekmiyor:
+**[Oynatıcıyı aç](https://r00twr3nch.github.io/everybyte/)** ya da istediğin siteyi kendi terminalinden yükle. Node 22 veya üstü yeterli, başka bir şey kurman gerekmiyor:
 
 ```sh
-npx github:r00twr3nch/everbyte example.com --lang tr          # hikâye, terminalinde
-npx github:r00twr3nch/everbyte example.com --lang tr --open   # aynı yolculuk, oynatıcıda
+npx github:r00twr3nch/everybyte example.com --lang tr          # hikâye, terminalinde
+npx github:r00twr3nch/everybyte example.com --lang tr --open   # aynı yolculuk, oynatıcıda
 ```
 
 [English](README.md)

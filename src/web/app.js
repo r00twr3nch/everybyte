@@ -11,8 +11,8 @@ import { exhibit } from './exhibits.js';
 import { lookup } from './live.js';
 import { strip } from './strip.js';
 
-const REPO = 'https://github.com/r00twr3nch/everbyte';
-const COMMAND = 'npx github:r00twr3nch/everbyte';
+const REPO = 'https://github.com/r00twr3nch/everybyte';
+const COMMAND = 'npx github:r00twr3nch/everybyte';
 const LANGUAGES = { en, tr };
 
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };

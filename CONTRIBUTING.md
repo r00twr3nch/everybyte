@@ -25,7 +25,7 @@ Copy `en.js` to `xx.js`, translate the values, and add it to `LANGUAGES` in [`ap
 Run it from the terminal and paste what it prints:
 
 ```sh
-npx github:r00twr3nch/everbyte the-site.example
+npx github:r00twr3nch/everybyte the-site.example
 ```
 
 If you attach a trace made with `--json`, know what is in it: your local network address, the address of your DNS server, and everything that site sent you.
