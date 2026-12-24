@@ -1,5 +1,6 @@
 import { hex, leaves } from '../core/bytes.js';
 import { LAYERS } from '../core/story.js';
+import { called } from '../web/content/format.js';
 
 /** The colours of a ribbon cable, in the order they come. The web page uses the same ones. */
 /** @type {[number, number, number][]} */
@@ -54,7 +55,7 @@ export function render(story, words, { color = true, width = 80, showBytes = fal
     out.push(`  ${tick} ${c.dim(time)}  ${step.id === 'stopped' ? c.red(say.title(step.data)) : c.bold(say.title(step.data))}`);
     const indent = `  ${tick}             `;
     for (const p of say.text(step.data)) out.push(fold(p, Math.min(72, width - 18), indent));
-    if (showBytes) for (const p of step.packets) out.push(`${indent}`, `${indent}${c.dim(`${p.label}, ${p.bytes.length} bytes, ${p.origin}`)}`, dump(p, c, { indent }));
+    if (showBytes) for (const p of step.packets) out.push(`${indent}`, `${indent}${c.dim(`${called(words, p.label)}, ${p.bytes.length} bytes, ${p.origin}`)}`, dump(p, c, { indent }));
     out.push(i < story.steps.length - 1 && story.steps[i + 1].layer === layer ? `  ${tick}` : '');
   }
   if (total > 0.01 && story.steps.at(-1).id !== 'stopped') {

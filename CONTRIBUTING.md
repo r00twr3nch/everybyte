@@ -18,7 +18,7 @@ What we aim for:
 
 ## Add a language
 
-Copy `en.js` to `xx.js`, translate the values, and add it to `LANGUAGES` in [`app.js`](src/web/app.js) and to `--lang` in [`everybyte.js`](bin/everybyte.js). `npm test` tells you which keys are missing.
+Copy `en.js` to `xx.js`, translate the values, and add it to `LANGUAGES` in [`app.js`](src/web/app.js) and to `--lang` in [`everybyte.js`](bin/everybyte.js). `npm test` tells you which keys are missing. `names` is optional: it renames what the parsers call things, and whatever you leave out stays in English.
 
 ## Report a site that fails
 

@@ -8,3 +8,9 @@ export function span(/** @type {number} */ seconds, lang = 'en') {
   const n = Math.round(seconds / Number(size));
   return `${n} ${unit}${lang === 'en' && n !== 1 ? 's' : ''}`;
 }
+
+/** Parsers name things in English. A language can have its own name for them, and does not have to. */
+export function called(words, name) {
+  const [, kind, whose] = /^(Certificate for )(.+)$/.exec(name) ?? [];
+  return words.names?.[name] ?? (kind && words.names?.[`${kind}*`]?.replace('*', whose)) ?? name;
+}

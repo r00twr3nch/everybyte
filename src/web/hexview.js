@@ -1,5 +1,6 @@
 import { hex, leaves } from '../core/bytes.js';
 import { h } from './dom.js';
+import { called } from './content/format.js';
 
 const PAGE = 256;
 const printable = (b) => (b > 32 && b < 127 ? String.fromCharCode(b) : b === 32 ? '\u00a0' : '·');
@@ -28,17 +29,17 @@ export function hexView(packet, { words, step, large = false }) {
   let limit = PAGE;
   let selected = -1;
 
-  const grid = h('div', { class: 'grid', tabindex: 0, role: 'group', 'aria-label': `${packet.label}, ${packet.bytes.length} byte` });
+  const grid = h('div', { class: 'grid', tabindex: 0, role: 'group', 'aria-label': `${called(words, packet.label)}, ${packet.bytes.length} byte` });
   const inspector = h('div', { class: 'inspector', 'aria-live': 'polite' });
   const foot = h('div', { class: 'hex-foot' });
-  const tabs = packet.wire && h('div', { class: 'toggle', role: 'group', 'aria-label': packet.label },
+  const tabs = packet.wire && h('div', { class: 'toggle', role: 'group', 'aria-label': called(words, packet.label) },
     ...[[ui.wire, packet.wire], [ui.opened, { bytes: packet.bytes, fields: packet.fields }]].map(([label, next], i) => h('button', {
       type: 'button', 'aria-pressed': String(i === 1),
       onclick: (e) => { for (const b of tabs.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); view = /** @type {any} */ (next); limit = PAGE; selected = -1; el.classList.toggle('sealed', i === 0); draw(); select(first()); },
     }, label)));
   const el = h('section', { class: `hex${large ? ' large' : ''}` },
     h('header', { class: 'hex-head' },
-      h('h2', {}, packet.label),
+      h('h2', {}, called(words, packet.label)),
       h('span', { class: `origin ${packet.origin}`, title: packet.origin === 'recorded' ? ui.recordedNote : ui.rebuiltNote }, packet.origin === 'recorded' ? ui.recordedBytes : ui.rebuiltBytes),
       tabs),
     h('div', { class: 'hex-body' }, h('div', { class: 'grid-wrap' }, grid, foot), inspector));
@@ -74,12 +75,12 @@ export function hexView(packet, { words, step, large = false }) {
     const cells = grid.querySelectorAll(`[data-f="${selected}"]`);
     for (const n of cells) n.classList.add('on');
     if (scroll) cells[0]?.scrollIntoView({ block: 'nearest' });
-    const path = trail(view.fields, f.start).slice(0, -1).map((p) => p.name);
+    const path = trail(view.fields, f.start).slice(0, -1).map((p) => called(words, p.name));
     const size = f.end - f.start;
     inspector.style.setProperty('--wire', `var(--c${selected % 8})`);
     inspector.replaceChildren(
       ...(path.length ? [h('p', { class: 'path' }, path.join(' › '))] : []),
-      h('h3', {}, f.name),
+      h('h3', {}, called(words, f.name)),
       ...(f.value ? [h('p', { class: 'value' }, f.value.length > 140 ? `${f.value.slice(0, 140)}…` : f.value)] : []),
       ...(notes[f.key] ? [h('p', { class: 'note' }, notes[f.key])] : []),
       h('p', { class: 'range' }, size === 1 ? `byte ${f.start}` : `byte ${f.start}–${f.end - 1}`),

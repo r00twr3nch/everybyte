@@ -5,7 +5,7 @@ import { nameText, parseCertificate } from '../core/x509.js';
 import { layout } from '../core/layout.js';
 import { calm, h } from './dom.js';
 import { hexView } from './hexview.js';
-import { bytes as size } from './content/format.js';
+import { bytes as size, called } from './content/format.js';
 
 /** @typedef {{ step: any, story: any, words: any, trace: any }} Scene */
 
@@ -65,7 +65,7 @@ function chain(/** @type {Scene} */ scene) {
 }
 
 function several(/** @type {Scene} */ scene) {
-  const buttons = scene.step.packets.map((p) => h('button', { type: 'button' }, `${p.label}, ${scene.words.ui[p.dir]}`));
+  const buttons = scene.step.packets.map((p) => h('button', { type: 'button' }, `${called(scene.words, p.label)}, ${scene.words.ui[p.dir]}`));
   return [h('div', { class: 'toggle wide', role: 'group' }, ...buttons), picker(scene, buttons)];
 }
 
