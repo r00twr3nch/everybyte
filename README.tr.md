@@ -37,6 +37,13 @@ Oynatıcıdaki her paketin üstünde iki etiketten biri var.
 
 Ana sayfadaki kayıtları [bir GitHub Actions işi](.github/workflows/record.yml) alıyor ve depoya kendisi ekliyor. AES, SHA-2, eliptik eğriler ve RSA platformun WebCrypto’sundan geliyor. Anahtar türetme, kayıt katmanı, el sıkışma ve sertifika çözümleme ise burada yazıldı.
 
+## Nasıl denetleniyor
+
+- Her kayıttaki her alanın iki dilde de bir açıklaması olmak zorunda, yoksa testler geçmiyor.
+- CI bütün adımları Chromium, Firefox ve WebKit’te geziyor, hem masaüstü hem telefon boyutunda.
+- [Bir tarama](.github/workflows/survey.yml) bilinen 46 adresi GitHub’ın makinesinden yüklüyor. 24 Aralık 2026’da 42’si hikâyesini baştan sona anlattı. Kalan dördü nedenini söyledi: üçü TLS 1.2’de kalmış, biri ise hiç yok.
+- Anahtar çizelgesi RFC 8448 ve NIST’in örnekleriyle, el sıkışma OpenSSL’e karşı sınanıyor.
+
 ## Neyi yapmıyor
 
 - **Yalnızca TLS 1.3.** 1.2’de kalmış bir sunucu için açık bir mesaj veriyor ve duruyor.

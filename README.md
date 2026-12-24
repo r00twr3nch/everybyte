@@ -62,6 +62,13 @@ Every packet in the player carries one of two labels.
 
 The recordings on the front page are made by [a GitHub Actions job](.github/workflows/record.yml) and committed by it, so you can compare them with its log. AES, SHA-2, elliptic curves and RSA come from the platform's WebCrypto. The key schedule, the records, the handshake and the certificate parsing are written here.
 
+## How it is checked
+
+- Every field of every recording needs a sentence about it, in both languages, or the tests fail.
+- CI walks through all the steps in Chromium, Firefox and WebKit, on a desktop and on a phone.
+- [A survey](.github/workflows/survey.yml) loads 46 well-known addresses from a GitHub runner. On 24 December 2026, 42 of them told the whole story. The other four said why they could not: three stop at TLS 1.2, and one does not exist.
+- The key schedule is tested against the vectors of RFC 8448 and NIST, and the handshake against OpenSSL.
+
 ## Use the parts
 
 ```sh

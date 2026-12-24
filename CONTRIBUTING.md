@@ -38,6 +38,8 @@ npm test             # needs nothing installed
 npm ci && npm run typecheck
 ```
 
+CI also walks through every step of every recording in three browsers, and loads a few dozen real sites. [`scripts/browsers.js`](scripts/browsers.js) and [`scripts/survey.js`](scripts/survey.js) do the same on your machine.
+
 - **No runtime dependencies and no build step.** People come here to read the code, so the files in the repository are the files that run.
 - `src/core` runs in browsers and in Node. It must not import `node:` anything. What needs a socket goes in `src/node`.
 - Every byte a parser reads needs a field. [`test/helpers/covered.js`](test/helpers/covered.js) fails on the ones you forget.
