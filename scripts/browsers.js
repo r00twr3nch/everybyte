@@ -3,6 +3,7 @@
 // Playwright is not a dependency of this project, so bring your own:
 //   npm install --no-save playwright && npx playwright install chromium firefox webkit
 //   node scripts/browsers.js chromium firefox webkit
+// With LIVE=1 it also types a site that has no recording, which asks a real resolver.
 import { mkdir, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { decode, tell } from '../src/core/index.js';
@@ -108,6 +109,20 @@ async function walk(name, browser, screen) {
       if (['certificate', 'request', 'pixels'].includes(step)) await picture(`${site.id}-${step}`);
     });
     steps++;
+  }
+  if (process.env.LIVE) {
+    where = 'a site without a recording';
+    await attempt(async () => {
+      await page.fill('input[name=address]', 'www.python.org');
+      await page.press('input[name=address]', 'Enter');
+      await page.waitForFunction(() => document.querySelector('.stage')?.getAttribute('data-step')?.startsWith('www.python.org/'));
+      await page.evaluate(() => { location.hash = '#/www.python.org/answer'; });
+      await page.waitForFunction(() => document.querySelector('.stage')?.getAttribute('data-step') === 'www.python.org/answer');
+      const title = await page.locator('.stage h1').textContent();
+      if (!/^\d+\.\d+\.\d+\.\d+$/.test(title?.trim() ?? '')) complain(`the answer was "${title}"`);
+      await look();
+      steps++;
+    });
   }
   await context.close();
   return steps;

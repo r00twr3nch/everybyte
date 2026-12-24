@@ -45,7 +45,7 @@ jobs:
       - run: npm install --no-save playwright@1.66.1
       - run: npx playwright install --with-deps ${{ matrix.browsers }}
       - run: node scripts/browsers.js ${{ matrix.browsers }}
-        env: { SHOTS: shots }
+        env: { SHOTS: shots, LIVE: 1 }
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "screens-${{ matrix.os }}", path: shots, retention-days: 14 }
